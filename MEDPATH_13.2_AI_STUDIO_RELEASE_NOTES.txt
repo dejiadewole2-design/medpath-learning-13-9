@@ -1,0 +1,23 @@
+MEDPATH LEARNING 13.2 — AI STUDY COMPANION STUDIO
+
+Major student-facing AI workspace redesign.
+
+- New AI Studio interface inspired by modern conversational AI products: dark navy header, luminous assistant mark, responsive study-mode rail, conversation canvas and persistent composer.
+- Five learning modes: concept explanation, Socratic guidance, one-question-at-a-time quiz practice, clinical reasoning and note summarisation.
+- Starter prompts for explanation, exam preparation, problem solving and note understanding.
+- Conversation history stored locally and independently for each programme and academic level (up to 80 messages).
+- New chat action clears the active thread while retaining local history only until the user starts another thread; previous thread is not separately archived.
+- Backend chat requests now include recent conversation history, selected mode, programme, level, course, language and detailed preservation instructions.
+- Enter sends; Shift+Enter inserts a new line.
+- Existing voice capture, transcript correction/review and read-aloud controls retained.
+
+IMPORTANT LIMITATIONS
+- A live AI model still requires the secure server-side /api/tutor/chat endpoint and provider configuration. This update does not create an AI provider connection or expose an API key in the desktop app.
+- Voice transcription/correction quality depends on browser support and the configured backend.
+- AI responses must be checked against course materials; clinical mode is educational, not clinical supervision.
+- Local chat history is stored in browser localStorage on this device and is not encrypted or synchronised.
+
+VALIDATION
+- Package JSON parsing and version checks: performed.
+- HTML inline JavaScript syntax: passed; duplicate HTML IDs: none found.
+- Windows runtime and installer build: pending on the user's computer.

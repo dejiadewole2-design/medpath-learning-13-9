@@ -1,0 +1,30 @@
+NURSING SCIENCE (B.N.Sc.) CURRICULUM SOURCE NOTES
+
+Programme workspace: IUO Nursing Science (B.N.Sc.)
+
+Primary source used:
+Igbinedion University, Okada Prospectus (2016–2020 Academic Session), Department of Nursing, Bachelor of Nursing Science Degree Curriculum.
+Official IUO PDF: https://iuokada.edu.ng/wp-content/uploads/2023/05/IUO_Prospectus-4.pdf
+Relevant published prospectus sections: Nursing course schedule, 100–500 Level, and course descriptions.
+
+Current programme confirmation:
+IUO official College of Health Sciences (Nursing) page displays the 2026/2027 academic session:
+https://iuokada.edu.ng/college-of-health-sciences-nursing/
+The page confirms the Nursing programme but does not expose a detailed 2026/2027 course-by-course curriculum in the page text retrieved for this update.
+
+Important accuracy limitation:
+The detailed IUO course codes and semester allocations in this app are transcribed from the historical 2016–2020 prospectus. They are useful as an IUO-specific curriculum reference, but must NOT be represented as verified 2026/2027 registration information. Students should compare them with the current Nursing Department handbook and approved course registration list. The source itself contains some historical code inconsistencies/typographical issues; these have not been silently re-labelled as current codes.
+
+Programme duration:
+The prospectus states five years for UME/UTME entry and four years for Direct Entry/transfer. Therefore this Nursing workspace contains 100–500 Level only; no 600 Level has been added.
+
+Curriculum coverage included:
+100 Level: foundational physical sciences, chemistry, zoology, botany, general studies, sociology, mathematics and computer application.
+200 Level: Foundation of Nursing I/II, biostatistics, gross anatomy, histology, embryology, physiology, biochemistry, microbiology/parasitology, nutrition and social sciences.
+300 Level: human behaviour, medical-surgical nursing I/II, community health nursing, maternal and child health, pharmacology, nutrition/dietetics, environmental health, pathology and nursing ethics.
+400 Level: epidemiology, medical-surgical nursing III/IV, psychiatric/mental health nursing, maternal and child health, teaching methodology/practice, nursing service management, research methodology and health economics.
+500 Level: community health nursing II/III, maternal and child health nursing IV, psychiatric/mental health nursing II, research project I/II, seminar, entrepreneurship, electives and clinical postings.
+
+Regulatory context:
+Nursing and Midwifery Council of Nigeria requirements for BNSc departments state that the curriculum should derive from approved NUC and NMCN benchmark minimum academic standards. See:
+https://www.nmcn.gov.ng/wp-content/uploads/2023/12/Requirement_for_Dept_B_NSc.pdf

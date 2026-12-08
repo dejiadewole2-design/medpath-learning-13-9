@@ -1,0 +1,13 @@
+MEDPATH LEARNING 12.27 — STUDY PLANNER UPGRADE
+
+New in this release:
+- Planner summary cards for pending, due-today, overdue and completed tasks.
+- Course-linked study tasks, with a general-study option.
+- Priority levels (high, normal, low) and estimated study duration.
+- Task filters for all, pending, due today, overdue and completed.
+- Sorting by due date, priority or newest task.
+- Existing task records remain compatible; older tasks receive sensible display defaults.
+- Planner data remains scoped to the selected programme and academic level on this device.
+
+Validation performed: package JSON parsing/version checks, HTML duplicate-ID check, JavaScript syntax check and ZIP integrity check.
+Not yet verified: Windows Electron runtime, task persistence in a live app session, and installer build. Please test on Windows before treating this release as production-ready.

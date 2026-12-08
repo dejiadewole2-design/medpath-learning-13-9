@@ -1,0 +1,13 @@
+MEDPATH LEARNING 12.9 — PROGRAMME WORKSPACE & RESPONSIVE CBT CALCULATOR
+
+Implemented in this release:
+1. Programme cards now transition directly to the separate programme academic-level workspace. The programme chooser no longer expands an inline level-selection panel.
+2. Programme identity is saved before navigation; the selected programme's academic-level screen opens independently.
+3. The CBT scientific calculator is displayed directly beneath the question and answer area for calculation-related questions in the custom CBT, Physics 101 and Chemistry 101 paper interfaces.
+4. Calculator layout adapts to narrow and wide screens in the custom CBT, Physics 101 and Chemistry 101, with responsive key sizes and grid columns.
+5. Scientific operations include square root, powers, trigonometric functions, logarithms, pi, memory, answer recall, and a short calculation history.
+6. Calculator input is retained when moving between questions in the same active session.
+
+Baseline: MedPath Learning 12.8. Existing course data and Electron configuration are retained.
+
+Limitations: The calculator is surfaced for calculation-related questions and is not a proctoring or examination-policy enforcement mechanism. Live login, AI tutor and cloud services still require their external backend/provider configuration.

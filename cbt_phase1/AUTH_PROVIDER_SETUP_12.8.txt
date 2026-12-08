@@ -1,0 +1,1 @@
+Superseded by MedPath 13.9. See README_MEDPATH_13.9_NETWORK_ALL.md for current Supabase email/password account setup and password recovery. Google/Apple OAuth is not included in 13.9.

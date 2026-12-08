@@ -1,0 +1,21 @@
+MEDPATH LEARNING 13.6 — STUDY INSIGHTS
+
+NEW
+- Added a Study Insights view inside Progress & Insights.
+- Seven-day study rhythm chart from recorded focus sessions.
+- Current study streak calculated from recorded session dates.
+- Course-level time breakdown using saved session course labels.
+- Planner task completion percentage.
+- Export study-session and planner-task records as CSV.
+- Insights remain scoped to the selected programme and academic level through existing local storage.
+
+DATA AND LIMITATIONS
+- Analytics are descriptive and use only locally recorded sessions and tasks.
+- Unrecorded reading time is not estimated.
+- Interrupted/background checkpoints are included because they are saved session records.
+- A study streak means at least one recorded focus session on each consecutive day; it is not a measure of learning mastery.
+- CSV export contains study activity and task text; store exported files privately.
+
+VALIDATION
+- Requires Windows/Electron runtime testing.
+- No AI provider configuration is required for this feature.

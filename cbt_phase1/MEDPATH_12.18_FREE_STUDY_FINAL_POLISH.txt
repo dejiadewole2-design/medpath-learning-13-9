@@ -1,0 +1,24 @@
+MEDPATH LEARNING 12.18.0 — FREE STUDY FINAL POLISH
+
+This update builds on the 12.17 Free Study Library.
+
+IMPROVEMENTS
+1. Automatic saving: Study material, personal notes, key points and self-review questions are saved while the student types. Explicit Save buttons remain available.
+2. Better nested browsing: Subtopics now appear directly beneath their parent topics in the course sidebar. Search can match subtopic names and the student can open a specific subtopic from the tree.
+3. Focus-session reliability: Focus time is attached to the topic on which the session started. Leaving Free Study saves the elapsed session. Switching application visibility creates a checkpoint so recorded time is not silently lost.
+4. Complete level backups: Export includes notes, tasks, sessions, course completion, theory questions, custom courses/topics, topic settings, Free Study structure and progress/bookmarks.
+5. Safer restore: Restore checks programme and academic level, validates data sections, asks before replacing existing sections and reports errors without silently accepting malformed files. Older level backups using the previous flat format remain supported.
+6. Clear-level correction: The delete-level-data action now also clears Free Study library structure and topic progress/bookmarks, in addition to other level-specific records.
+7. Search keyboard shortcuts: Press / to focus Free Study search; press Escape to clear it.
+8. Removed an obsolete study-page event handler that referenced elements no longer present in the current interface and could interrupt application initialisation.
+9. Course catalogue label corrected to the required GST 113 title: “Use of Library, ICT and Study Skills.” Verify course code/semester against the current departmental handbook before treating the provisional catalogue as official.
+
+DATA SCOPE
+Free Study data remains separated by selected programme and academic level on this device. Local browser/Electron storage is not cloud synchronisation or encrypted account storage. Export backups regularly, especially before reinstalling or moving devices.
+
+VERIFICATION
+- ZIP archive integrity checked.
+- JSON package manifests parsed successfully.
+- JavaScript syntax checked for all synchronised phase12.html copies.
+- Static HTML ID-reference audit performed; remaining studyCourse references are passed safely to a null-tolerant select-population helper.
+- This environment cannot launch the user's Windows Electron installation, microphone, or test the app against their local data. A real Windows runtime test is still required before calling the release fully runtime-verified.

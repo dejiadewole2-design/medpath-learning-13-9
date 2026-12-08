@@ -1,0 +1,1 @@
+Phase 10 adds Supabase cloud sync, account-isolated database schema, public web/PWA assets, and detailed topic-level AI explanations. Read README_PHASE10_CLOUD_WEB.md before deployment. Topic packs are provisional; verify the current IUO course outline. No zero-lag guarantee is possible; local practice remains offline-first.

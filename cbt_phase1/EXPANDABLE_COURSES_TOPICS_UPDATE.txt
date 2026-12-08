@@ -1,0 +1,9 @@
+MEDPATH LEARNING 12.2.0 — EXPANDABLE COURSES & TOPICS
+
+This update adds a course and topic manager to each programme and academic level.
+
+Open My Courses, choose the level, then use Manage Courses & Topics to add a course or add a topic under an existing course. Additions are stored locally and separately by programme and level. Existing course catalogues and features are retained. Level backup export/import now includes custom courses and topics.
+
+Build Windows installer: npm install, then npm run build:win. Installer output is in release.
+
+Curriculum note: user-added content is editable; built-in Pharmacy and upper-level curriculum entries remain provisional until verified against the current IUO handbook.

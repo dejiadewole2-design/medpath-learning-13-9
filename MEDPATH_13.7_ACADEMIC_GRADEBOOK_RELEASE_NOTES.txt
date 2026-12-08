@@ -1,0 +1,22 @@
+MEDPATH LEARNING 13.7 — ACADEMIC GRADEBOOK UPGRADE
+
+This release replaces the earlier basic grade tracker with a fuller programme- and level-specific academic record system.
+
+NEW FEATURES
+- Course registration before results are available; statuses: registered, in progress, completed and withdrawn.
+- Academic session, semester/period, course code/title and credit-unit tracking.
+- Flexible assessment components with individual scores and weights; completed results require weights totalling 100%.
+- Grade boundaries and grade points remain editable; completed results are recalculated when the grading policy changes.
+- GPA and cumulative GPA are weighted by credit units and include completed courses only. Registered, in-progress and withdrawn courses are excluded.
+- Semester/session summaries, academic standing overview and printable personal transcript preview.
+- CSV export and programme/level-validated JSON backup and restore.
+- Existing 13.6 gradebook records are migrated in place from the same localStorage key.
+
+IMPORTANT
+- The included grading scale is an editable example, not a verified IUO grading policy. Confirm grade boundaries, grade points, credit units and semester rules with the current faculty handbook.
+- GPA/transcript figures are personal estimates from student-entered records, not official university results.
+- Data remains local to this browser profile/device. Back up records before changing devices or clearing application data.
+- Existing gradebook records are preserved and legacy CA/exam entries are migrated into assessment components.
+
+VALIDATION
+- Source-level syntax and package checks are run during packaging. Windows Electron runtime and user-data migration still require testing on the target PC.

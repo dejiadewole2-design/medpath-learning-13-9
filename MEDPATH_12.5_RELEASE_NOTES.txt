@@ -1,0 +1,7 @@
+MEDPATH LEARNING 12.5.0
+- Added Medical Laboratory Science (Med Lab) as a separate programme on the opening screen.
+- Added a dedicated Med Lab workspace with separate programme/level storage.
+- Added provisional Medical Laboratory Science course areas for 100–500 Level. 600 Level is marked institution-dependent pending confirmation.
+- Added Med Lab to programme selection and programme-aware CBT entry.
+- Preserved Medicine & Surgery and Pharmacy workspaces.
+- Course catalogue is provisional; confirm titles and year structure against current IUO handbook.

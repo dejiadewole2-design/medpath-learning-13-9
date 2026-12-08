@@ -1,0 +1,16 @@
+MEDPATH LEARNING 12.21.0 — AI CONVERSATION CONTINUITY
+
+ADDITIONS
+- Free Study AI conversations are saved locally on this device, separately by programme, academic level, course, subject/unit and topic.
+- Reopening the same topic restores its most recent AI conversation.
+- New AI conversation clears only that topic’s locally saved AI chat.
+- Copy response and export response (.txt) controls added. Export includes programme/topic context and an AI verification reminder.
+- Saved conversation is bounded to the latest 12 messages to limit local storage use.
+
+PRIVACY AND LIMITATIONS
+- Conversation history is stored in this app’s local browser storage on this device; it is not cloud-synced or encrypted by this feature. Do not store sensitive personal information in AI prompts.
+- This update does not configure or test an AI provider. The secure backend and server-side AI_API_KEY must already be configured for live AI responses.
+- AI-generated content remains a study aid and should be checked against approved course materials.
+
+TESTING
+- JavaScript syntax and ZIP integrity checks are required before release. Windows/Electron runtime and live-provider tests remain the user's deployment checks.

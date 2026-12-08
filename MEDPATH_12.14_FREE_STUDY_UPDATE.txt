@@ -1,0 +1,25 @@
+MEDPATH LEARNING 12.14.0 — ADVANCED FREE STUDY UPDATE
+
+WHAT CHANGED
+- Added a dedicated Free Study Mode entry in the student workspace.
+- Added a study-library sidebar listing available programme courses and their topics.
+- Added live search across course codes, course names, topics and subtopics.
+- Added a hierarchical course → topic → subtopic navigation structure.
+- Students can add deeper subtopic branches to build their own study outline.
+- Added a focused study workspace with local notes saved per course/topic/subtopic.
+- Added topic review tracking stored locally on the device.
+- Kept Free Study separate from the timed CBT Examination workflow.
+
+CONTENT NOTE
+The study library displays the course/topic outlines already present in this app and custom courses/topics stored in its course manager. It does not invent missing official IUO syllabus content. Built-in course topic entries are displayed as provided by the existing content pack.
+
+INSTALL
+1. Extract this ZIP into a NEW folder.
+2. Open the extracted app folder in PowerShell.
+3. Run npm install.
+4. Run npm run start.
+
+For a Windows installer, run npm run build:win after dependencies are installed.
+
+CHECKS
+Inline JavaScript syntax was checked. ZIP integrity was checked. Windows runtime behaviour has not been tested in this environment.

@@ -1,0 +1,11 @@
+MEDPATH LEARNING 12.13.0 — TWO-STAGE PROGRAMME NAVIGATION
+
+After a student selects a programme (Medicine & Surgery, Pharmacy, Medical Laboratory Science, or Nursing Science), the initial academic workspace sidebar displays ONLY:
+1. Academic Levels
+2. Change Programme
+
+After the student selects an academic level, the level workspace navigation appears: Level Dashboard, My Courses, Free Study, Examination Centre, AI Tutor, Notes & Materials, Study Planner, Revision Centre, Progress, and Settings & Data.
+
+The sidebar has been restyled with a clearer hierarchy, icon tiles, descriptive labels, selected-state treatment, and responsive layout. The programme and level-specific workspace behaviour and existing local data keys are preserved.
+
+The update changes navigation presentation and flow; it does not add or claim new AI backend functionality.

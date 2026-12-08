@@ -1,0 +1,7 @@
+MedPath Learning 12.3.0
+
+This update unifies the MedPath blue colour identity across the launch page, Medicine, Pharmacy, CBT and level workspaces. The accent colour is consistent; users can choose Light, Dark or Follow device from Settings & Data.
+
+Settings include appearance, accessibility, study preferences, data backup, privacy/security guidance, and per-topic study format, priority and revision reminder preferences under My Courses > Manage Courses & Topics > Topic settings.
+
+Build the Windows installer with npm install, then npm run build:win. Output is in release.

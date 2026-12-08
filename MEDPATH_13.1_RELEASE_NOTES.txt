@@ -1,0 +1,23 @@
+MEDPATH LEARNING 13.1 — ACADEMIC RECORDS & GRADEBOOK
+
+MAJOR NEW MODULE
+- Added Academic Gradebook to the level workspace and Quick Actions.
+- Record course-level continuous assessment and final examination scores.
+- Configure CA/examination weighting; the two components must total 100%.
+- Calculate weighted course scores, letter grades and grade points from an editable grading scale.
+- Track credit units and calculate semester and cumulative GPA estimates.
+- Edit and delete individual course records; filter records by semester.
+- Export the current programme/level gradebook to CSV for spreadsheet use.
+
+DATA & SAFETY
+- Gradebook data is stored locally and separately for each programme and academic level.
+- Gradebook records are included in the 13.0 full-app backup because they use a MedPath-prefixed storage key.
+- Default grading bands are examples only, not verified IUO policy. Students must configure the actual departmental grade boundaries, grade points, credit units and assessment weights.
+- GPA is an estimate based only on records entered by the student. It is not an official transcript or result.
+
+PRESERVED
+- Existing programme workspaces, study library, notes, planner, revision tools, settings, command palette and backup/restore remain in place.
+
+VALIDATION
+- Validate package JSON, all inline JavaScript syntax, duplicate HTML IDs, mirrored phase12 files and ZIP integrity.
+- Windows runtime and installer build still require testing on the user's computer.

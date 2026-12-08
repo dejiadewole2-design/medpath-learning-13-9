@@ -1,0 +1,17 @@
+MedPath Learning 12.8.0
+
+Implemented in this package:
+- Reworked the active CBT Examination question panel and answer choices to use the MedPath blue palette instead of plain white question cards. Dark and light theme variants are provided.
+- Added an on-demand calculator to custom CBT questions when the course/topic/question identifies Physics, Chemistry or Mathematics. It supports basic arithmetic, parentheses, powers, square roots, percentages and pi.
+- Replaced the unused Google sign-in button with Facebook sign-in. Apple sign-in is labelled Apple / iCloud. Email sign-in uses a Supabase email magic link.
+
+Important deployment requirements for account sign-in:
+1. Create/configure a Supabase project and enable Email, Apple and Facebook providers in Authentication > Providers.
+2. Configure the Apple Services ID, Team ID, Key ID and private key with Apple; configure Facebook App ID and App Secret with Meta. These credentials are entered in Supabase provider settings, not in this app.
+3. Add the actual production website URL and desktop-app callback/redirect URLs to Supabase Authentication URL Configuration and to each OAuth provider's allowed callback URLs. The callback URL shown by Supabase must match exactly.
+4. Configure email delivery (SMTP) in Supabase for reliable student email sign-in. Test email delivery and each OAuth provider on the actual deployed website and Windows desktop build.
+5. Enter the Supabase Project URL and publishable/anon key in the app's Network & AI connection settings. Never put the Apple private key, Facebook App Secret, service-role key or AI secret in the client app.
+
+This is an integration-ready client update, not proof that external login is live. The developer-owned Supabase project, provider credentials, redirect domains, email SMTP and production deployment are required before real students can authenticate. The app cannot verify those external services until configured and tested.
+
+Calculator note: the calculator is shown based on course/topic/question labels. It does not override an examination's rules; students should only use it where permitted. It is a basic study calculator, not a certified scientific calculator.

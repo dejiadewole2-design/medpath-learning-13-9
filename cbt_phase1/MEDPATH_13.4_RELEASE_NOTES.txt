@@ -1,0 +1,16 @@
+MEDPATH LEARNING 13.4 — ADAPTIVE LEARNING PROFILE
+
+New in this release
+- Added a topic context field to the AI Tutor.
+- Added student-controlled feedback on tutor explanations: “I understand” or “I need to review”.
+- Stores feedback locally, separated by programme and academic level.
+- Shows a concise learning profile with recent course/topic feedback.
+- Passes recent self-reported feedback to the AI Tutor as context for future explanations.
+- Added a reset control for the local learning profile; chat history is not deleted.
+
+Important limitations
+- This is a self-reported learning profile, not an objective mastery score, diagnosis, grade or formal assessment.
+- It does not automatically read CBT results or infer mastery from quiz performance.
+- Profile data remains in this browser/device local storage and is not cloud-synchronised.
+- Live AI still requires a correctly configured secure backend and AI_API_KEY.
+- Validate in the Windows Electron app before relying on the release.

@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { validateBands, validateGradebook, calculateAcademicSummary } from './gradebook-core.js';
+const bands=[{min:70,grade:'A',point:5},{min:60,grade:'B',point:4},{min:50,grade:'C',point:3},{min:45,grade:'D',point:2},{min:40,grade:'E',point:1},{min:0,grade:'F',point:0}];
+const record={id:'gb-1',course:'General Chemistry',courseCode:'CHM101',session:'2026/2027',semester:'First Semester',units:3,status:'completed',components:[{name:'CA',score:80,weight:40},{name:'Exam',score:70,weight:60}],updated:'2026-12-08T00:00:00.000Z'};
+test('accepts valid grading scale',()=>assert.equal(validateBands(bands).length,6));
+test('rejects a grading scale without zero boundary',()=>assert.throws(()=>validateBands(bands.slice(0,5)),/include a boundary at 0/));
+test('recalculates final score and grade on server',()=>{const x=validateGradebook({programmeKey:'medicine',programmeName:'Medicine & Surgery',level:'100 Level',bands,records:[record]});assert.equal(x.records[0].score,74);assert.equal(x.records[0].grade,'A');assert.equal(x.records[0].gradePoint,5);});
+test('rejects completed record with assessment weights not totaling 100',()=>assert.throws(()=>validateGradebook({programmeKey:'medicine',programmeName:'Medicine & Surgery',level:'100 Level',bands,records:[{...record,components:[{name:'CA',score:80,weight:30},{name:'Exam',score:70,weight:60}]}]}),/must total 100/));
+test('rejects duplicate course in same session and semester',()=>assert.throws(()=>validateGradebook({programmeKey:'medicine',programmeName:'Medicine & Surgery',level:'100 Level',bands,records:[record,{...record,id:'gb-2'}]}),/appears more than once/));
+test('registered courses do not receive calculated final grades',()=>{const x=validateGradebook({programmeKey:'medicine',programmeName:'Medicine & Surgery',level:'100 Level',bands,records:[{...record,status:'registered',components:[{name:'CA',score:null,weight:40},{name:'Exam',score:null,weight:60}]}]});assert.equal(x.records[0].score,null);assert.equal(x.records[0].gradePoint,null);});
+
+test('calculates credit-weighted GPA and semester summaries',()=>{const x=validateGradebook({programmeKey:'medicine',programmeName:'Medicine & Surgery',level:'100 Level',bands,records:[record,{...record,id:'gb-2',course:'Physics',courseCode:'PHY101',units:2,score:60,grade:'B',gradePoint:4,components:[{name:'CA',score:60,weight:40},{name:'Exam',score:60,weight:60}]}]});const sum=calculateAcademicSummary(x.records);assert.equal(sum.credits,5);assert.equal(sum.gpa,4.6);assert.equal(sum.semesters.length,1);});

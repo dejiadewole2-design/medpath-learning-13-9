@@ -1,0 +1,15 @@
+MEDPATH LEARNING 13.8 — BACKEND FOUNDATION
+
+Built the secure backend foundation for the 13.7 Academic Gradebook.
+
+Included:
+- Supabase PostgreSQL migration with per-user, per-programme, per-level gradebook storage.
+- Row Level Security and authenticated save function.
+- GET and PUT gradebook API endpoints.
+- Server-side validation of grading scales, course records, credit units, assessment scores and weights.
+- Server-side weighted-score, grade and grade-point calculation.
+- Optimistic revision checks to prevent silent cross-device overwrites.
+- Cross-level programme summary endpoint for a credit-weighted CGPA estimate and semester summaries.
+- Local automated validation tests.
+
+Important: the 13.7 UI remains local-only in this release. Cloud load/save UI and sign-in token wiring are the next integration step. A Supabase project and SQL migration are required before cloud endpoints can work. AI provider credentials are not required for gradebook use.

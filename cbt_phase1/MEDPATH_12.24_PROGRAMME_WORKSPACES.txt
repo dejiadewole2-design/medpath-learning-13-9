@@ -1,0 +1,11 @@
+MEDPATH LEARNING 12.24 — PROGRAMME WORKSPACES
+
+- Refined the programme selection area and named Medicine & Surgery explicitly.
+- Added a Create Programme flow for additional programmes.
+- Custom programmes receive isolated academic workspaces with configurable 3–6 level duration.
+- Custom programme course catalogues start empty; courses can be added within the selected programme and level.
+- Programme and level study records remain scoped to their programme/level keys.
+- Removed the empty 600 Level placeholder from the Medical Laboratory Science catalogue.
+- Existing Medicine, Pharmacy, Medical Laboratory Science and Nursing workspaces are retained.
+
+IMPORTANT: Existing built-in curriculum entries are provisional study roadmaps and must be checked against current departmental handbooks. Custom programme CBT banks are not automatically populated; no question bank is fabricated.

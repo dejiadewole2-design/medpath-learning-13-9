@@ -1,0 +1,7 @@
+MEDPATH LEARNING 12.16.0 — PROGRAMME-AWARE FREE STUDY
+
+Free Study now uses the programme already selected on the preceding programme-selection page. Clicking Free Study opens the selected programme's own learning library; students are not asked to choose a programme again.
+
+Navigation: selected programme + academic level → course → subject/unit → topic → subtopic. Search covers course, subject, topic and subtopic names. Students can add subjects/units, topics and subtopics. Notes and review status are stored locally and namespaced by programme/course/subject/topic. Existing built-in course topics are retained under a default “Course Topics” subject to avoid losing existing content.
+
+The catalogue is sourced from the app's active course metadata and locally added courses. This update does not claim to supply missing official IUO syllabus topics.

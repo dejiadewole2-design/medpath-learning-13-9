@@ -1,0 +1,60 @@
+{
+  "name": "medpath-learning",
+  "version": "13.9.0",
+  "description": "MedPath Learning 13.9 with account authentication, cloud sync and multi-provider AI network backend",
+  "main": "desktop/main.cjs",
+  "author": "MedPath Learning",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win nsis",
+    "build:mac": "electron-builder --mac dmg",
+    "build:linux": "electron-builder --linux AppImage",
+    "api:install": "npm --prefix server install",
+    "api:start": "npm --prefix server start",
+    "api:dev": "npm --prefix server run dev"
+  },
+  "devDependencies": {
+    "electron": "35.7.5",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.medpath.learning",
+    "productName": "MedPath Learning",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "index.html",
+      "launch.html",
+      "phase11.html",
+      "phase12.html",
+      "biology.html",
+      "chm101.html",
+      "gst111.html",
+      "gst113.html",
+      "phy101.html",
+      "manifest.webmanifest",
+      "sw.js",
+      "icons/**/*",
+      "desktop/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "perMachine": false,
+      "allowElevation": true,
+      "deleteAppDataOnUninstall": false
+    },
+    "artifactName": "MedPath-Learning-Setup-${version}.${ext}"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

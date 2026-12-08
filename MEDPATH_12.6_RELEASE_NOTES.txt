@@ -1,0 +1,10 @@
+MEDPATH LEARNING 12.7 RELEASE NOTES
+
+- Reorganised Settings Centre into dedicated sub-tabs: Profile, Appearance, Study Preferences, Course & Topics, Notifications, Accessibility, Privacy & Security, and Data & Backup.
+- Added Nursing Science (B.N.Sc.) as a separate programme workspace.
+- Added five-year IUO Nursing course structure (100–500 Level) transcribed from IUO published 2016–2020 prospectus.
+- Nursing curriculum labels clearly disclose the historical source and require verification against current 2026/2027 departmental handbook.
+- Nursing 600 Level is not shown because the published IUO BNSc prospectus specifies a five-year programme.
+- Preserved separate programme/level storage and existing MedPath blue theme.
+
+Important: the detailed prospectus is historical; do not treat it as proof of current 2026/2027 course registration.

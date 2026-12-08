@@ -1,0 +1,17 @@
+MEDPATH LEARNING 13.5 — ADAPTIVE REVISION ENGINE
+
+New in this release
+- Expanded the Revision Centre with an AI Tutor feedback-based revision queue.
+- Student feedback now schedules a first revision: review-needed items return after 1 day; understood items return after 3 days.
+- Each revision can be marked “Still difficult” (next review in 1 day) or “Improving” (progressively longer intervals, up to 30 days).
+- Displays due-now and upcoming revision counts, course/topic context, and the next scheduled review.
+- Added a shortcut from the AI Tutor learning profile to the Revision Centre.
+- Keeps revision data separate for each programme and academic level, in local device storage.
+- Existing 13.4 feedback records remain compatible; older entries receive a calculated initial due date.
+
+Important limitations
+- Scheduling is based on student self-report, not an objectively measured mastery score.
+- It does not automatically import CBT results or gradebook scores.
+- Data remains local to the browser/device and is not cloud-synchronised.
+- Live AI still requires a correctly configured secure backend and AI_API_KEY.
+- Windows Electron runtime and installer must be tested on the target Windows computer.

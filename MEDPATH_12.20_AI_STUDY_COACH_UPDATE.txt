@@ -1,0 +1,16 @@
+MEDPATH LEARNING 12.20.0 — AI STUDY COACH UPGRADE
+
+Added to Free Study:
+- Adjustable explanation depth and teaching approach.
+- Response-language preference with automatic language matching option.
+- Interactive Socratic teaching, diagnostic understanding checks and applied scenarios.
+- Follow-up conversation within the selected topic; reset conversation control.
+- Optional read-aloud of the latest AI response.
+- AI safeguards against invented syllabus claims, fabricated references and unsupported certainty.
+- Secure server-side /api/tutor/chat endpoint with request validation, rate limiting, timeouts and provider-key isolation.
+
+AI REQUIREMENTS:
+Set AI_API_KEY on the server. Optionally set AI_BASE_URL and AI_MODEL. Never place provider secrets in the desktop app.
+The administrator must deploy the updated server and configure the existing backend URL in the app. Live AI functionality cannot be verified without those credentials and a deployed provider.
+
+AI-generated material is educational support, not official IUO syllabus content or clinical advice. Review before saving or relying on it.

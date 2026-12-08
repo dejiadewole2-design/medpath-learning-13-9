@@ -1,0 +1,14 @@
+MedPath Learning 12.1.0 – Pharmacy programme update
+
+The launch screen now presents three separate choices: Med, Pharmacy, and New Courses (future programmes).
+Selecting Med opens the Medicine & Surgery MBBS workspace. Selecting Pharmacy opens a separate Pharmacy workspace with independent 100–600 Level study areas, course selectors, notes, study sessions, theory questions, planner, and progress.
+
+Programme and level data are namespaced separately in local storage, so Pharmacy records do not mix with Medicine & Surgery records.
+
+Examination Centre rules:
+- Medicine & Surgery: CBT is available only at 100 Level; theoretical questions are available at 200–600 Levels.
+- Pharmacy: theoretical question practice is available at all six levels. The Medicine 100 Level CBT is not shown as a Pharmacy examination.
+
+Important curriculum note: Pharmacy course areas in this release are provisional study categories, not verified official IUO course codes or a current registration list. Confirm the official Pharmacy curriculum and codes against the current IUO handbook before relying on them for registration or examinations. No unverified course codes have been invented.
+
+The existing MedPath colour theme and navigation are retained. AI tutor and cloud sync remain dependent on backend services and are not represented as connected by this update.

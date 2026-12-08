@@ -1,0 +1,35 @@
+MEDPATH LEARNING 13.3 — AI LEARNING ENGINE
+=========================================
+
+This release advances the AI Tutor from a basic chat panel into a mode-aware learning workspace.
+
+STUDENT EXPERIENCE
+- Added Build My Study Plan mode: creates a flexible schedule using only the learner's stated goals, deadlines and available time.
+- Added Find My Weak Areas mode: separates demonstrated gaps from hypotheses and recommends targeted diagnostic practice.
+- Existing Learn a Concept, Guide Me, Test My Knowledge, Clinical Reasoning and Summarise Notes modes now have explicit mode-specific instructions.
+- Added a local conversation archive for the current programme and academic level. Starting a new chat archives the current conversation rather than discarding it.
+- Added a History panel to reopen archived conversations.
+- Added contextual composer hints for each mode.
+- Conversation context is sent without duplicating the current user message.
+
+AI BACKEND
+- Expanded strict request validation to accept the actual client fields (mode, language, original transcript, mixed-language detection).
+- Increased supported conversation history to 20 messages to match the client workflow.
+- Added server-side mode guidance so each learning mode has distinct behaviour.
+- Increased response token allowance for fuller explanations.
+- Provider credentials remain server-side only. No API key is placed in the desktop client.
+
+IMPORTANT LIMITATIONS
+- Live AI requires a configured secure backend and AI_API_KEY on that backend.
+- Conversation archive is stored locally in the current programme/level browser storage; it is not cloud-synchronised by this change.
+- AI-generated study plans and diagnostic suggestions are learning aids, not official IUO timetables, grades, diagnoses or clinical instructions.
+- No claim is made that a live provider call or Windows desktop runtime has been tested in this build environment.
+
+VALIDATION PERFORMED
+- Server JavaScript syntax check.
+- All inline JavaScript syntax checks in the updated phase12.html.
+- Duplicate HTML ID check.
+- Package JSON parse/version checks.
+- ZIP archive integrity check.
+
+VERSION: 13.3.0

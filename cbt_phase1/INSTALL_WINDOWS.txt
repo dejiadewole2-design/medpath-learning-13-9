@@ -1,0 +1,14 @@
+MEDPATH LEARNING 12.2.0 — WINDOWS INSTALLER BUILD
+
+1. Extract this ZIP into a new folder.
+2. Open PowerShell in the inner cbt_phase1 folder (the folder containing package.json).
+3. Run: npm install
+4. Run: npm run build:win
+5. Open the release folder and run MedPath-Learning-Setup-12.2.0.exe.
+
+The installer creates Start Menu and Desktop shortcuts. It is configured not to delete app data on uninstall. Keep a backup of important study data before changing versions.
+
+EXPANDABLE COURSES AND TOPICS
+Open My Courses and select the academic level. Under Manage Courses & Topics you can add a course, add topics to any listed course, rename or delete topics, and rename or delete courses you added. These additions are saved separately for each programme (Medicine or Pharmacy) and academic level. Level backup export/import includes custom courses and topics.
+
+The package builds the Windows installer on your computer; it does not contain a prebuilt signed installer. AI tutor and cloud sync still require backend configuration. Built-in curriculum areas are provisional pending confirmation against the latest IUO handbooks.

@@ -1,0 +1,15 @@
+MEDPATH LEARNING 12.26 — INDIVIDUAL PROGRAMME WORKSPACE IMPROVEMENTS
+
+Built on version 12.25.0.
+
+Added:
+- Semester overview cards on each level dashboard, with course totals, completion counts and progress bars.
+- Direct navigation from a semester card to its filtered course list.
+- Course search by code, title or semester.
+- Course status filter for all, completed and incomplete courses.
+- Direct “Open study” action on each course card, carrying the selected course into Free Study.
+- Programme/level data isolation continues to use the existing programme-and-level storage namespace.
+
+Curriculum accuracy: built-in catalogue entries remain provisional study roadmaps, not verified official departmental registration lists.
+
+Verification: HTML script syntax, package JSON parsing, duplicate IDs, mirrored page consistency and ZIP integrity checked. Windows Electron runtime and installer build remain to be tested on the user's computer.

@@ -1,0 +1,12 @@
+MEDPATH LEARNING 12.15.0 — HIERARCHICAL FREE STUDY UPDATE
+
+Free Study navigation now follows the selected programme, then Course → Subject / Unit → Topic → Subtopic.
+
+- The course list is taken from the active programme course catalogue and student-created courses, not a fixed Physics/Biology list.
+- Each course has subject/unit sections. Existing course topic lists are placed in a neutral “Course topics” section; this does not claim to be an official syllabus chapter structure.
+- Students can add subjects/units, topics and subtopics for any course.
+- Search filters courses, subjects, topics and subtopics.
+- Selecting a topic opens a focused study workspace with local notes and review tracking.
+- Free Study remains self-paced and separate from timed examinations.
+
+Important: course catalogues and official syllabus coverage still depend on the programme/level content actually supplied to the app. This update does not fabricate missing IUO course outlines.

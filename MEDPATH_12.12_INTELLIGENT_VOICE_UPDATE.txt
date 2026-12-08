@@ -1,0 +1,24 @@
+MEDPATH LEARNING 12.12.0 — INTELLIGENT VOICE WORKFLOW UPDATE
+
+Implemented in the student programme workspace (phase12.html):
+- Separate continuous voice dictation controls for Notes and AI Tutor.
+- Interim and final speech segments are retained in the input instead of replacing the whole field with only the latest recognition event.
+- AI Tutor supports a reviewable transcript-understanding action and sends mixed-language detection, preservation and no-truncation instructions with the complete question.
+- Notes supports reviewable AI correction/organisation and preserves the original until the student accepts the corrected text.
+- Original text remains unchanged if the AI backend is missing or a request fails.
+- Mirrored the updated workspace to web/phase12.html.
+
+IMPORTANT BACKEND REQUIREMENT:
+This ZIP does NOT contain a live AI provider or backend implementation. Intelligent language detection, cross-language understanding and correction require the administrator's secure server to implement:
+POST /api/tutor/voice-understand
+POST /api/tutor/clean-notes
+The existing POST /api/tutor/chat should also honour originalTranscript, detectMixedLanguages, preserveAllDetails, doNotTruncate and systemInstruction fields, and process long input without truncation. The two new endpoints should return JSON with cleanedText (and optional keyPoints for clean-notes). API keys must remain server-side.
+
+The app deliberately does not pretend browser speech recognition itself can perform semantic correction or reliable automatic language detection. Recognition language selection remains available, and mixed-language interpretation is backend-dependent.
+
+Build on Windows from this folder:
+  npm install
+  npm run start
+  npm run build:win
+
+The installer should be written to the release folder by the existing electron-builder NSIS configuration. This update was syntax-checked and ZIP-integrity checked, but was not run in Windows Electron during packaging. The live AI endpoints have not been connected or verified.

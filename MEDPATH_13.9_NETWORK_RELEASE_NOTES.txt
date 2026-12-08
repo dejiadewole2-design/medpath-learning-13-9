@@ -1,0 +1,19 @@
+MEDPATH LEARNING 13.9 — COMPLETE NETWORK & ACCOUNT FOUNDATION
+
+MAJOR ADDITIONS
+- Supabase email/password signup, login, refresh, logout and recovery API proxy.
+- Login/Create Account modal on the entrance page. Offline continue remains available.
+- Network & Account settings with API URL, health test, sign-in, cloud sync and account controls.
+- Full app-state cloud backup with manual restore, optional debounced auto-upload and optimistic revision conflict protection.
+- Authenticated AI Tutor, AI voice correction and Notes cleanup routes.
+- Gemini and OpenAI-compatible AI provider adapter; AI secrets remain server-side.
+- Dedicated per-student, per-programme, per-level gradebook cloud storage controls.
+- Complete Supabase SQL setup file and Render Blueprint.
+- Existing local study workflows remain available offline.
+
+IMPORTANT LIMITS
+- This ZIP is not already hosted. Supabase project creation, SQL execution, Render deployment and environment variables are required.
+- Gemini free tier is quota-limited and may use submitted content to improve Google products; do not send patient-identifiable or confidential information.
+- Render Free sleeps when idle; Supabase Free projects may pause after inactivity. Free plans do not guarantee production uptime.
+- No Google/Apple OAuth is included in this milestone; email/password and password recovery are implemented.
+- Windows desktop runtime and live hosted account/AI calls remain to be tested after deployment.

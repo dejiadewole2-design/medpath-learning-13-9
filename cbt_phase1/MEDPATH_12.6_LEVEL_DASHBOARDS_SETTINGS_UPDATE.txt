@@ -1,0 +1,17 @@
+MedPath Learning 12.6.0
+
+Implemented in this update:
+- A dedicated Level Dashboard for each selected programme and academic level (100-600).
+- Dashboard tiles for My Courses, Free Study, Examination Centre, AI Tutor, Notes & Materials, Study Planner, Revision, Progress and Settings.
+- Dashboard counters for catalogue courses, saved notes, study sessions and completed tasks.
+- Separate programme-and-level data namespaces retained.
+- Back, Home and sidebar navigation to the level dashboard and academic-level selector.
+- Expanded student settings: local student profile, appearance/theme, accessibility, study preferences, topic preferences, notifications/navigation preferences, privacy information and per-level backup/restore.
+- Programme cards now open the matching programme setup; the programme selector is locked to the selected card.
+
+Important limits:
+- Profile and preferences are local to this device.
+- The privacy diagnostics checkbox stores a preference only; no analytics are transmitted.
+- No secure student login, encryption, server-enforced admin roles, cloud sync or live AI tutor is implemented by this update.
+- Curriculum lists remain provisional pending confirmation against current official IUO handbooks.
+- 100 Level CBT and 200-600 Level theory availability remains as configured in the programme workspace.

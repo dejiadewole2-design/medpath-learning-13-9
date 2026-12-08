@@ -1,0 +1,22 @@
+MEDPATH LEARNING 13.0 — CORE DESKTOP WORKSPACE UPGRADE
+
+This is a major usability and data-protection release, not another isolated study widget.
+
+WHAT CHANGED
+- Quick Actions command palette available from the workspace button or Ctrl+K. Search and jump directly to Dashboard, Courses, Free Study, Examination Centre, AI Tutor, Notes, Planner, Revision, Progress, Settings, Academic Levels and Change Programme.
+- Native desktop application menu with standard Edit/View actions and a Quick Actions shortcut.
+- Secure Electron preload bridge for backup file dialogs. Renderer pages still run with context isolation, Node integration disabled and sandbox enabled.
+- Full application backup: export profile/preferences, programme workspaces, course structures, notes, study library, planner tasks, revision data, progress and CBT records from supported MedPath storage keys.
+- Full application restore validates the backup schema and record allowlist, asks before modifying data, and offers a reload after successful restore.
+- Authentication sessions, administrator PIN hashes and backend connection credentials are intentionally excluded from full backups.
+- Existing per-level backup and delete controls remain available.
+- Updated app version and mirrored phase12 files across desktop/web project copies.
+
+IMPORTANT LIMITATIONS
+- This remains local-first. This release does not create cloud sync, real account authentication, an AI service, or institutional authorization.
+- Full backup contains personal profile and study content; store it privately.
+- Restore merges matching keys and retains other MedPath keys not present in the backup; it does not silently erase unrelated data.
+- Windows Electron runtime and installer must still be tested on the user's computer.
+
+VALIDATION
+- HTML JavaScript syntax check, package JSON validation, duplicate-ID check, backup allowlist checks, preload/main syntax checks and ZIP integrity checks are required before release.

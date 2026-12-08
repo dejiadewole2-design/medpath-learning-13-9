@@ -1,0 +1,14 @@
+MEDPATH LEARNING 12.23.0 — ENTRANCE EXPERIENCE UPDATE
+
+Included:
+- Animated MedPath splash screen with reduced-motion accessibility support.
+- Welcome screen with Continue Offline and transparent online sign-in configuration notice.
+- Returning-student shortcut to reopen the previously selected programme and level.
+- Student profile completion check before programme access.
+- First-launch guided tour explaining programme selection, academic levels and study workspace.
+- Entrance page changes mirrored across the root, web and cbt_phase1 copies.
+
+Important limitations:
+- Online sign-in, password recovery, cloud identity and account synchronisation are not activated by this UI update. They still require a configured authentication provider and backend.
+- Offline profile and progress data remain local to the device/browser storage; this is not a secure multi-user account system.
+- The Windows app has not been runtime-tested or installer-built in this environment. Test on the target Windows machine before relying on this release.

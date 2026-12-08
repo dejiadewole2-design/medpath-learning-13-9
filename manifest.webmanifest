@@ -1,0 +1,9 @@
+{
+  "name": "MedPath Learning",
+  "short_name": "MedPath",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f6fb",
+  "theme_color": "#14213d",
+  "description": "MedPath Learning \u2014 courses, AI study support, revision, examinations and academic gradebook."
+}
