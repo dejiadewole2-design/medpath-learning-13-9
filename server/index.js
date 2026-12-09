@@ -14,6 +14,7 @@ app.disable('x-powered-by');
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.use(cors({ origin(origin, cb) { if (!origin || origin === 'null' || allowedOrigins.includes(origin)) return cb(null, true); return cb(new Error('Origin not allowed')); }, methods: ['GET','POST','PUT','PATCH','DELETE','OPTIONS'], allowedHeaders: ['Content-Type','Authorization'] }));
 app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: false, limit: '10kb' }));
 app.use('/api/', rateLimit({ windowMs: 60_000, limit: 40, standardHeaders: 'draft-7', legacyHeaders: false }));
 
 const required = ['SUPABASE_URL','SUPABASE_ANON_KEY'];
@@ -328,6 +329,89 @@ app.put('/api/gradebook', requireUser, async (req,res) => {
     return res.json({saved:true,revision:saved?.revision||parsed.data.expectedRevision+1,updatedAt:saved?.updated_at||new Date().toISOString(),gradebook:{bands:clean.bands,records:clean.records},summary:calculateAcademicSummary(clean.records)});
   } catch {
     return res.status(503).json({error:'Gradebook cloud save failed. Confirm the 13.8 SQL migration is installed and your Supabase session is valid.'});
+  }
+});
+
+
+// MedPath email confirmation
+function authConfirmationPage(title, message, tokenHash = '') {
+  const form = tokenHash
+    ? `<form method="post" action="/auth/confirm"><input type="hidden" name="token_hash" value="${tokenHash}"><button type="submit">Confirm email address</button></form>`
+    : '';
+
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} - MedPath Learning</title></head><body><main><h1>MedPath Learning</h1><h2>${title}</h2><p>${message}</p>${form}<p>Return to the MedPath application after confirmation.</p></main></body></html>`;
+}
+
+app.get('/auth/confirm', authLimiter, (req, res) => {
+  const tokenHash = String(req.query.token_hash || '');
+  const type = String(req.query.type || '');
+
+  res.set({
+    'Cache-Control': 'no-store',
+    'Referrer-Policy': 'no-referrer',
+    'X-Robots-Tag': 'noindex'
+  });
+
+  if (type !== 'email' || !/^[A-Za-z0-9_-]{20,512}$/.test(tokenHash)) {
+    return res.status(400).type('html').send(
+      authConfirmationPage('Invalid confirmation link', 'This confirmation link is invalid or incomplete.')
+    );
+  }
+
+  return res.type('html').send(
+    authConfirmationPage('Confirm your email', 'Click the button below to verify your MedPath email address.', tokenHash)
+  );
+});
+
+app.post('/auth/confirm', authLimiter, async (req, res) => {
+  const tokenHash = String(req.body?.token_hash || '');
+
+  res.set({
+    'Cache-Control': 'no-store',
+    'Referrer-Policy': 'no-referrer',
+    'X-Robots-Tag': 'noindex'
+  });
+
+  if (!/^[A-Za-z0-9_-]{20,512}$/.test(tokenHash)) {
+    return res.status(400).type('html').send(
+      authConfirmationPage('Invalid confirmation link', 'The confirmation token is missing or invalid.')
+    );
+  }
+
+  try {
+    await supabaseAuthCall('verify', { token_hash: tokenHash, type: 'email' });
+
+    return res.type('html').send(
+      authConfirmationPage('Email confirmed successfully', 'Your MedPath email address is verified. Return to the desktop application and sign in.')
+    );
+  } catch {
+    return res.status(400).type('html').send(
+      authConfirmationPage('Confirmation unsuccessful', 'This link may have expired or already been used. Request a new confirmation email from MedPath.')
+    );
+  }
+});
+
+app.post('/api/auth/resend-confirmation', authLimiter, async (req, res) => {
+  const parsed = z.string().trim().email().max(254).safeParse(req.body?.email);
+
+  if (!parsed.success) {
+    return res.status(400).json({ error: 'Enter a valid email address.' });
+  }
+
+  try {
+    await supabaseAuthCall('resend', {
+      type: 'signup',
+      email: parsed.data
+    });
+
+    return res.json({
+      sent: true,
+      message: 'If this account requires confirmation, a new email has been requested.'
+    });
+  } catch {
+    return res.status(400).json({
+      error: 'A new confirmation email could not be sent. Check the email service settings and try again later.'
+    });
   }
 });
 
