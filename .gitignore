@@ -7,3 +7,7 @@ server/.env
 *.log
 .DS_Store
 Thumbs.db
+
+# Local MedPath backups
+server/backup_before_*/
+server/index.js.before-*

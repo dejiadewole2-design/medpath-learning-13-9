@@ -1,11 +1,12 @@
 {
   "name": "cbt-practice-hub-api",
-  "version": "13.9.0",
+  "version": "13.9.15",
   "private": true,
   "type": "module",
   "scripts": {
     "start": "node index.js",
-    "dev": "node --watch index.js"
+    "dev": "node --watch index.js",
+    "test": "node --test"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.0",
@@ -15,5 +16,6 @@
     "express-rate-limit": "^7.5.0",
     "helmet": "^8.0.0",
     "zod": "^3.24.2"
-  }
+  },
+  "description": "MedPath Learning 13.9.15 Free AI Backend & Usage Protection"
 }
