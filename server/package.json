@@ -1,6 +1,6 @@
 {
-  "name": "cbt-practice-hub-api",
-  "version": "13.9.15",
+  "name": "medpath-learning-api",
+  "version": "13.9.29",
   "private": true,
   "type": "module",
   "scripts": {
@@ -17,5 +17,5 @@
     "helmet": "^8.0.0",
     "zod": "^3.24.2"
   },
-  "description": "MedPath Learning 13.9.15 Free AI Backend & Usage Protection"
+  "description": "MedPath Learning 13.9.29 \u2014 medical learning and persistent authentication repair"
 }

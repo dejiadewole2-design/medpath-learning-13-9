@@ -7,8 +7,12 @@ import { createClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import { validateGradebook, calculateAcademicSummary } from './gradebook-core.js';
 import { generateAIText as callAIProvider, getAIConfiguration, transcribeGeminiAudio } from './ai-service.js';
+import { normalizeAuthPayload } from './auth-session.js';
 
 const app = express();
+// Render terminates TLS and forwards requests through one trusted proxy hop.
+// Configure this before rate-limit middleware reads X-Forwarded-For.
+app.set('trust proxy', Number.isInteger(Number(process.env.TRUST_PROXY_HOPS)) && Number(process.env.TRUST_PROXY_HOPS) >= 0 ? Number(process.env.TRUST_PROXY_HOPS) : 1);
 const port = Number(process.env.PORT || 8787);
 const allowedOrigins = (process.env.ALLOWED_ORIGINS || '').split(',').map(x => x.trim()).filter(Boolean);
 app.disable('x-powered-by');
@@ -23,7 +27,7 @@ const missing = required.filter(k => !process.env[k]);
 const supabase = process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY
   ? createClient(process.env.SUPABASE_URL, process.env.SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false } }) : null;
 
-app.get('/api/health', (_req, res) => { const ai=getAIConfiguration(); res.json({ service: 'MedPath Learning Network API', status: 'healthy', version: '13.9.15', authConfigured: Boolean(supabase), aiConfigured: ai.configured, aiProvider: ai.provider, aiModel: ai.primaryModel, aiFallbackEnabled: ai.fallbackEnabled, aiFreeTierOnlyMode: ai.freeTierOnlyMode, cloudSyncConfigured: Boolean(supabase), gradebookCloudConfigured: Boolean(supabase), timestamp: new Date().toISOString() }); });
+app.get('/api/health', (_req, res) => { const ai=getAIConfiguration(); res.json({ service: 'MedPath Learning Network API', status: 'healthy', version: '13.9.29', authConfigured: Boolean(supabase), aiConfigured: ai.configured, aiProvider: ai.provider, aiModel: ai.primaryModel, aiFallbackEnabled: ai.fallbackEnabled, aiFreeTierOnlyMode: ai.freeTierOnlyMode, cloudSyncConfigured: Boolean(supabase), gradebookCloudConfigured: Boolean(supabase), timestamp: new Date().toISOString() }); });
 
 // Supabase Auth proxy: credentials travel only over HTTPS to this API and Supabase.
 // The desktop/web client receives short-lived access and refresh tokens, never provider secrets.
@@ -35,7 +39,7 @@ async function supabaseAuthCall(path, body, accessToken='') {
   const headers = authHeaders(); if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
   const response = await fetch(`${process.env.SUPABASE_URL.replace(/\/$/, '')}/auth/v1/${path}`, { method: 'POST', headers, body: JSON.stringify(body || {}), signal: AbortSignal.timeout(20000) });
   let data={}; try { data=await response.json(); } catch {}
-  if (!response.ok) { const e = new Error(data.msg || data.message || data.error_description || data.error || 'Authentication request failed.'); e.status=response.status; throw e; }
+  if (!response.ok) { const e = new Error(data.msg || data.message || data.error_description || data.error || 'Authentication request failed.'); e.status=response.status; e.authCode=String(data.error_code||data.code||data.error||'').toLowerCase(); throw e; }
   return data;
 }
 app.get('/api/auth/config', (_req,res) => res.json({ configured:Boolean(supabase), methods:['email-password','password-recovery'], secureTransportRequired:true }));
@@ -46,13 +50,20 @@ app.post('/api/auth/signup', authLimiter, async (req,res) => {
 });
 app.post('/api/auth/login', authLimiter, async (req,res) => {
   const parsed=authBody.safeParse(req.body); if(!parsed.success) return res.status(400).json({error:'Enter a valid email and password.'});
-  try { const data=await supabaseAuthCall('token?grant_type=password',parsed.data); return res.json({user:data.user,session:{access_token:data.access_token,refresh_token:data.refresh_token,token_type:data.token_type,expires_in:data.expires_in,expires_at:data.expires_at}}); }
-  catch(e){return res.status(e.status===400||e.status===401?401:503).json({error:e.message||'Sign-in failed.'});}
+  try {
+    const data=await supabaseAuthCall('token?grant_type=password',parsed.data);
+    const normalized=normalizeAuthPayload(data);
+    if(!normalized.user || !normalized.session.access_token || normalized.session.refresh_token.length < 20) {
+      // Never return an apparently successful but non-persistent login response.
+      return res.status(502).json({code:'incomplete_auth_response',error:'The account provider did not return a complete sign-in session. No new session was saved; please retry shortly.'});
+    }
+    return res.set('Cache-Control','no-store').json(normalized);
+  } catch(e){return res.status(e.status===400||e.status===401?401:503).json({error:e.message||'Sign-in failed.'});}
 });
 app.post('/api/auth/refresh', authLimiter, async (req,res) => {
   const token=String(req.body?.refresh_token||''); if(token.length<20||token.length>4096)return res.status(400).json({error:'A valid refresh token is required.'});
-  try { const data=await supabaseAuthCall('token?grant_type=refresh_token',{refresh_token:token}); return res.json({user:data.user,session:{access_token:data.access_token,refresh_token:data.refresh_token,token_type:data.token_type,expires_in:data.expires_in,expires_at:data.expires_at}}); }
-  catch(e){const invalid=[400,401,403].includes(e.status);return res.status(invalid?401:503).json({error:invalid?'Your session has expired. Please sign in again.':'The account service is temporarily unavailable. Your saved session has been retained.'});}
+  try { const data=await supabaseAuthCall('token?grant_type=refresh_token',{refresh_token:token}); const normalized=normalizeAuthPayload(data); if(!normalized.session.access_token||normalized.session.refresh_token.length<20)return res.status(502).json({code:'incomplete_auth_response',error:'The account provider returned incomplete renewal data. The previous session has been retained.'}); return res.set('Cache-Control','no-store').json(normalized); }
+  catch(e){const code=String(e.authCode||'');const invalid=['invalid_grant','refresh_token_not_found','invalid_refresh_token','refresh_token_already_used'].includes(code);return res.status(invalid?401:503).json({code:invalid?'invalid_refresh_token':'account_service_unavailable',error:invalid?'Your saved sign-in renewal token is no longer valid. Please sign in again.':'The account service could not renew the session right now. Your saved login has been retained.'});}
 });
 const confirmationResponseHeaders = {
   'Cache-Control': 'no-store, no-cache, must-revalidate, private',
@@ -211,7 +222,7 @@ app.post('/api/questions/generate', requireUser, aiQuota('mcq'), async (req, res
     const timeout = err?.name === 'TimeoutError' || err?.name === 'AbortError';
     console.error('[MCQ generation]', err?.message || err);
     const providerBusy = /high demand|overloaded|503|rate.?limit|quota/i.test(String(err?.message||''));
-    res.status(timeout ? 504 : providerBusy ? 503 : 502).json({ error: timeout ? 'AI question generation timed out. Try 1–5 questions, then increase the batch.' : providerBusy ? 'The AI provider is temporarily busy or its quota is exhausted. Wait briefly and retry.' : (err?.message === 'Unexpected question count' || err?.message === 'Invalid question shape' ? 'The AI returned an incomplete question set. Retry with a smaller batch.' : 'AI question generation failed. Check the backend AI model/key configuration and retry.') });
+    res.status(timeout ? 504 : providerBusy ? 503 : 502).json({ error: timeout ? 'AI question generation timed out. Try 1ΓÇô5 questions, then increase the batch.' : providerBusy ? 'The AI provider is temporarily busy or its quota is exhausted. Wait briefly and retry.' : (err?.message === 'Unexpected question count' || err?.message === 'Invalid question shape' ? 'The AI returned an incomplete question set. Retry with a smaller batch.' : 'AI question generation failed. Check the backend AI model/key configuration and retry.') });
   }
 });
 
@@ -254,7 +265,7 @@ app.post('/api/questions/generate-theory', requireUser, aiQuota('theory'), async
     const timeout = err?.name === 'TimeoutError' || err?.name === 'AbortError';
     console.error('[Theory generation]', err?.message || err);
     const providerBusy = /high demand|overloaded|503|rate.?limit|quota/i.test(String(err?.message||''));
-    res.status(timeout ? 504 : providerBusy ? 503 : 502).json({ error: timeout ? 'Theoretical question generation timed out. Try 1–3 questions first.' : providerBusy ? 'The AI provider is temporarily busy or its quota is exhausted. Wait briefly and retry.' : (err?.message === 'Unexpected theory question count' || err?.message === 'Invalid theory question shape' ? 'The AI returned an incomplete theory set. Retry with a smaller batch.' : 'AI theoretical question generation failed. Check the backend AI model/key configuration and retry.') });
+    res.status(timeout ? 504 : providerBusy ? 503 : 502).json({ error: timeout ? 'Theoretical question generation timed out. Try 1ΓÇô3 questions first.' : providerBusy ? 'The AI provider is temporarily busy or its quota is exhausted. Wait briefly and retry.' : (err?.message === 'Unexpected theory question count' || err?.message === 'Invalid theory question shape' ? 'The AI returned an incomplete theory set. Retry with a smaller batch.' : 'AI theoretical question generation failed. Check the backend AI model/key configuration and retry.') });
   }
 });
 
@@ -334,11 +345,11 @@ app.post('/api/tutor/chat', requireUser, tutorLimiter, aiQuota('tutor'), async (
     quiz: 'Ask exactly one question at a time. Wait for the answer; then mark it, explain why each option is right or wrong, and adapt.',
     clinical: 'Use fictional educational cases and transparent reasoning. Never present this as a substitute for supervised clinical decisions.',
     summarise: 'Organise supplied material while preserving all meaningful facts, technical terms, qualifiers and caveats. Do not silently omit content.',
-    plan: 'Build a realistic flexible study schedule from the learner’s stated deadlines, topics and available time. Include active recall, spaced revision, breaks and progress checkpoints. Never invent a deadline or availability.',
+    plan: 'Build a realistic flexible study schedule from the learnerâ€™s stated deadlines, topics and available time. Include active recall, spaced revision, breaks and progress checkpoints. Never invent a deadline or availability.',
     diagnose: 'Distinguish demonstrated knowledge gaps from guesses. Prioritise gaps and propose targeted diagnostic questions. Do not label the learner or overstate conclusions.'
   };
   const messages = [
-    { role: 'system', content: v.systemInstruction + '\nSelected mode: ' + v.mode + '. Mode guidance: ' + modeGuidance[v.mode] + '\nEducational context: ' + [v.programme, v.level, v.course, v.topic].filter(Boolean).join(' · ') + '. Student input language: ' + v.language + '. Detect code-switching and interpret the full intended meaning. Do not fabricate sources, syllabus claims or official exam content. Preserve student meaning; explain uncertainty. Expand abbreviations on first use. Keep the response complete; if it must be continued, clearly say so rather than ending mid-explanation.' },
+    { role: 'system', content: v.systemInstruction + '\nSelected mode: ' + v.mode + '. Mode guidance: ' + modeGuidance[v.mode] + '\nEducational context: ' + [v.programme, v.level, v.course, v.topic].filter(Boolean).join(' Â· ') + '. Student input language: ' + v.language + '. Detect code-switching and interpret the full intended meaning. Do not fabricate sources, syllabus claims or official exam content. Preserve student meaning; explain uncertainty. Expand abbreviations on first use. Keep the response complete; if it must be continued, clearly say so rather than ending mid-explanation.' },
     ...v.history.slice(-8).map(m => ({ role: m.role, content: m.content })),
     { role: 'user', content: (imageParts.length?[{type:'text',text:v.message+textParts.join('\n')} ,...imageParts]:v.message+textParts.join('\n')) }
   ];
@@ -369,7 +380,7 @@ app.post('/api/tutor/transcribe-audio',requireUser,tutorLimiter,aiQuota('audio')
  if(!process.env.AI_API_KEY)return res.status(503).json({error:'AI transcription is not configured.'});
  try{
   const {audioBase64,mimeType,language,kind}=parsed.data;
-  const prompt=kind==='notes'?'Transcribe this student dictation accurately and completely. Preserve every meaningful detail, technical term, number, equation, and the speaker’s original language. Do not summarise, omit, or invent. If speech mixes languages, preserve the mixed-language wording. Return only the transcript.':'Transcribe this student’s spoken message accurately and completely. Preserve the intended meaning, technical and medical terms, numbers, and the original language. Do not summarise, omit, or invent. If speech mixes languages, preserve the mixed-language wording. Return only the transcript.';
+  const prompt=kind==='notes'?'Transcribe this student dictation accurately and completely. Preserve every meaningful detail, technical term, number, equation, and the speakerâ€™s original language. Do not summarise, omit, or invent. If speech mixes languages, preserve the mixed-language wording. Return only the transcript.':'Transcribe this studentâ€™s spoken message accurately and completely. Preserve the intended meaning, technical and medical terms, numbers, and the original language. Do not summarise, omit, or invent. If speech mixes languages, preserve the mixed-language wording. Return only the transcript.';
   const result=await transcribeGeminiAudio({audioBase64,mimeType,prompt,language:language||'auto',timeout:90000});
   return res.json({transcript:result.transcript,language:language||'auto',model:result.model,temporary:true});
  }catch(e){return res.status(e.status||502).json({error:e.message||'Audio transcription failed. Please try again.'});}
@@ -480,4 +491,4 @@ app.put('/api/gradebook', requireUser, async (req,res) => {
   }
 });
 
-app.listen(port, '0.0.0.0', () => console.log(`MedPath Learning 13.9.15 API listening on ${port}; ${missing.length ? 'Missing configuration: '+missing.join(', ') : 'Supabase configuration present'}; AI provider: ${(process.env.AI_PROVIDER||'gemini')}; free daily limit: ${AI_DAILY_LIMIT}`));
+app.listen(port, '0.0.0.0', () => console.log(`MedPath Learning 13.9.29 API listening on ${port}; ${missing.length ? 'Missing configuration: '+missing.join(', ') : 'Supabase configuration present'}; AI provider: ${(process.env.AI_PROVIDER||'gemini')}; free daily limit: ${AI_DAILY_LIMIT}`));
