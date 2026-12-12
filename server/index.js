@@ -53,6 +53,17 @@ app.post('/api/auth/login', authLimiter, async (req,res) => {
   try {
     const data=await supabaseAuthCall('token?grant_type=password',parsed.data);
     const normalized=normalizeAuthPayload(data);
+    console.info('[AUTH-DIAGNOSTIC]', JSON.stringify({
+      responseIsObject: !!data && typeof data === 'object',
+      hasTopLevelUser: !!data?.user,
+      hasNestedUser: !!data?.session?.user,
+      hasTopLevelAccessToken: typeof data?.access_token === 'string' && data.access_token.length > 0,
+      hasTopLevelRefreshToken: typeof data?.refresh_token === 'string' && data.refresh_token.length > 0,
+      hasNestedSession: !!data?.session && typeof data.session === 'object',
+      normalizedHasUser: !!normalized.user,
+      normalizedHasAccessToken: normalized.session.access_token.length > 0,
+      normalizedHasRefreshToken: normalized.session.refresh_token.length >= 20
+    }));
     if(!normalized.user || !normalized.session.access_token || normalized.session.refresh_token.length < 20) {
       // Never return an apparently successful but non-persistent login response.
       return res.status(502).json({code:'incomplete_auth_response',error:'The account provider did not return a complete sign-in session. No new session was saved; please retry shortly.'});
