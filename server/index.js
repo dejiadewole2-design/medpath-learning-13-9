@@ -106,8 +106,7 @@ app.post('/api/auth/login', authLimiter, async (req, res) => {
     if (
       !user ||
       !session?.access_token ||
-      !session?.refresh_token ||
-      session.refresh_token.length < 20
+      !session?.refresh_token
     ) {
       return res.status(502).json({
         code: 'incomplete_auth_response',
@@ -129,8 +128,8 @@ app.post('/api/auth/login', authLimiter, async (req, res) => {
   }
 });
 app.post('/api/auth/refresh', authLimiter, async (req,res) => {
-  const token=String(req.body?.refresh_token||''); if(token.length<20||token.length>4096)return res.status(400).json({error:'A valid refresh token is required.'});
-  try { const data=await supabaseAuthCall('token?grant_type=refresh_token',{refresh_token:token}); const normalized=normalizeAuthPayload(data); if(!normalized.session.access_token||normalized.session.refresh_token.length<20)return res.status(502).json({code:'incomplete_auth_response',error:'The account provider returned incomplete renewal data. The previous session has been retained.'}); return res.set('Cache-Control','no-store').json(normalized); }
+  const token=String(req.body?.refresh_token||''); if(!token||token.length>4096)return res.status(400).json({error:'A valid refresh token is required.'});
+  try { const data=await supabaseAuthCall('token?grant_type=refresh_token',{refresh_token:token}); const normalized=normalizeAuthPayload(data); if(!normalized.session.access_token||!normalized.session.refresh_token)return res.status(502).json({code:'incomplete_auth_response',error:'The account provider returned incomplete renewal data. The previous session has been retained.'}); return res.set('Cache-Control','no-store').json(normalized); }
   catch(e){const code=String(e.authCode||'');const invalid=['invalid_grant','refresh_token_not_found','invalid_refresh_token','refresh_token_already_used'].includes(code);return res.status(invalid?401:503).json({code:invalid?'invalid_refresh_token':'account_service_unavailable',error:invalid?'Your saved sign-in renewal token is no longer valid. Please sign in again.':'The account service could not renew the session right now. Your saved login has been retained.'});}
 });
 const confirmationResponseHeaders = {
