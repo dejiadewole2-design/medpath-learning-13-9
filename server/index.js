@@ -72,7 +72,29 @@ app.post('/api/auth/login', authLimiter, async (req, res) => {
     }
 
     const user = data?.user;
-    const session = data?.session;
+    let session = data?.session;
+
+    if (user && session?.refresh_token) {
+      const { data: refreshData, error: refreshError } =
+        await supabase.auth.refreshSession({
+          refresh_token: session.refresh_token
+        });
+
+      const refreshedSession = refreshData?.session;
+
+      console.info('[AUTH-REFRESH-PROBE]', JSON.stringify({
+        success: !refreshError && !!refreshedSession,
+        errorCode: refreshError?.code || null,
+        errorStatus: refreshError?.status || null,
+        hasAccessToken: !!refreshedSession?.access_token,
+        hasRefreshToken: !!refreshedSession?.refresh_token,
+        refreshTokenLength: refreshedSession?.refresh_token?.length || 0
+      }));
+
+      if (!refreshError && refreshedSession) {
+        session = refreshedSession;
+      }
+    }
 
     console.info('[AUTH-SDK-DIAGNOSTIC]', JSON.stringify({
       hasUser: !!user,
