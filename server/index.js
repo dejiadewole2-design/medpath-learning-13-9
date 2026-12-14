@@ -62,7 +62,9 @@ app.post('/api/auth/login', authLimiter, async (req,res) => {
       hasNestedSession: !!data?.session && typeof data.session === 'object',
       normalizedHasUser: !!normalized.user,
       normalizedHasAccessToken: normalized.session.access_token.length > 0,
-      normalizedHasRefreshToken: normalized.session.refresh_token.length >= 20
+      normalizedHasRefreshToken: normalized.session.refresh_token.length >= 20,
+topLevelRefreshTokenLength: typeof data?.refresh_token === 'string' ? data.refresh_token.length : null,
+normalizedRefreshTokenLength: normalized.session.refresh_token.length
     }));
     if(!normalized.user || !normalized.session.access_token || normalized.session.refresh_token.length < 20) {
       // Never return an apparently successful but non-persistent login response.
