@@ -48,30 +48,63 @@ app.post('/api/auth/signup', authLimiter, async (req,res) => {
   try { const data=await supabaseAuthCall('signup',{email:parsed.data.email,password:parsed.data.password,data:{full_name:String(req.body.fullName||'').slice(0,100),institution:String(req.body.institution||'').slice(0,120)}}); return res.status(201).json({user:data.user||null,session:data.session||null,confirmationRequired:!data.session}); }
   catch(e){return res.status(e.status===400||e.status===422?400:503).json({error:e.message||'Account creation failed.'});}
 });
-app.post('/api/auth/login', authLimiter, async (req,res) => {
-  const parsed=authBody.safeParse(req.body); if(!parsed.success) return res.status(400).json({error:'Enter a valid email and password.'});
+app.post('/api/auth/login', authLimiter, async (req, res) => {
+  const parsed = authBody.safeParse(req.body);
+
+  if (!parsed.success) {
+    return res.status(400).json({
+      error: 'Enter a valid email and password.'
+    });
+  }
+
   try {
-    const data=await supabaseAuthCall('token?grant_type=password',parsed.data);
-    const normalized=normalizeAuthPayload(data);
-    console.info('[AUTH-DIAGNOSTIC]', JSON.stringify({
-      responseIsObject: !!data && typeof data === 'object',
-      hasTopLevelUser: !!data?.user,
-      hasNestedUser: !!data?.session?.user,
-      hasTopLevelAccessToken: typeof data?.access_token === 'string' && data.access_token.length > 0,
-      hasTopLevelRefreshToken: typeof data?.refresh_token === 'string' && data.refresh_token.length > 0,
-      hasNestedSession: !!data?.session && typeof data.session === 'object',
-      normalizedHasUser: !!normalized.user,
-      normalizedHasAccessToken: normalized.session.access_token.length > 0,
-      normalizedHasRefreshToken: normalized.session.refresh_token.length >= 20,
-topLevelRefreshTokenLength: typeof data?.refresh_token === 'string' ? data.refresh_token.length : null,
-normalizedRefreshTokenLength: normalized.session.refresh_token.length
-    }));
-    if(!normalized.user || !normalized.session.access_token || normalized.session.refresh_token.length < 20) {
-      // Never return an apparently successful but non-persistent login response.
-      return res.status(502).json({code:'incomplete_auth_response',error:'The account provider did not return a complete sign-in session. No new session was saved; please retry shortly.'});
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: parsed.data.email,
+      password: parsed.data.password
+    });
+
+    if (error) {
+      return res.status(
+        error.status === 400 || error.status === 401 ? 401 : 503
+      ).json({
+        error: error.message || 'Sign-in failed.'
+      });
     }
-    return res.set('Cache-Control','no-store').json(normalized);
-  } catch(e){return res.status(e.status===400||e.status===401?401:503).json({error:e.message||'Sign-in failed.'});}
+
+    const user = data?.user;
+    const session = data?.session;
+
+    console.info('[AUTH-SDK-DIAGNOSTIC]', JSON.stringify({
+      hasUser: !!user,
+      hasAccessToken: !!session?.access_token,
+      hasRefreshToken: !!session?.refresh_token,
+      refreshTokenLength: session?.refresh_token?.length || 0
+    }));
+
+    if (
+      !user ||
+      !session?.access_token ||
+      !session?.refresh_token ||
+      session.refresh_token.length < 20
+    ) {
+      return res.status(502).json({
+        code: 'incomplete_auth_response',
+        error: 'Supabase did not return a complete sign-in session.'
+      });
+    }
+
+    return res.set('Cache-Control', 'no-store').json({
+      user,
+      session
+    });
+
+  } catch (e) {
+    console.error('[AUTH-SDK-ERROR]', e.message);
+
+    return res.status(503).json({
+      error: 'The account service could not complete sign-in. Please retry.'
+    });
+  }
 });
 app.post('/api/auth/refresh', authLimiter, async (req,res) => {
   const token=String(req.body?.refresh_token||''); if(token.length<20||token.length>4096)return res.status(400).json({error:'A valid refresh token is required.'});
