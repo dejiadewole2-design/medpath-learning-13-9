@@ -1,7 +1,7 @@
 {
   "name": "medpath-learning",
-  "version": "13.9.0",
-  "description": "MedPath Learning 13.9 with account authentication, cloud sync and multi-provider AI network backend",
+  "version": "14.3.4",
+  "description": "MedPath Learning 14.3.4 \u2014 programme-specific academic environments and direct cloud AI providers",
   "main": "desktop/main.cjs",
   "author": "MedPath Learning",
   "license": "UNLICENSED",
@@ -23,6 +23,13 @@
     },
     "files": [
       "index.html",
+      "programme-curriculum.js",
+      "professional-exam-engine.js",
+      "diagram-renderer.js",
+      "cloud-sync-core.js",
+      "professional-exam-config.js",
+      "question-bank-core.js",
+      "cbt-engine.js",
       "launch.html",
       "phase11.html",
       "phase12.html",

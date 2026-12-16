@@ -1,7 +1,7 @@
 {
   "name": "medpath-learning",
-  "version": "13.9.0",
-  "description": "MedPath Learning 13.9 with account authentication, cloud sync and multi-provider AI network backend",
+  "version": "14.3.4",
+  "description": "MedPath Learning 14.3.4 \u2014 offline CBT and direct multi-provider AI routing",
   "main": "desktop/main.cjs",
   "author": "MedPath Learning",
   "license": "UNLICENSED",
@@ -12,7 +12,9 @@
     "build:linux": "electron-builder --linux AppImage",
     "api:install": "npm --prefix server install",
     "api:start": "npm --prefix server start",
-    "api:dev": "npm --prefix server run dev"
+    "api:dev": "npm --prefix server run dev",
+    "api:test": "npm --prefix server run test",
+    "build-win": "electron-builder --win nsis"
   },
   "devDependencies": {
     "electron": "35.7.5",
@@ -26,6 +28,13 @@
     },
     "files": [
       "index.html",
+      "programme-curriculum.js",
+      "professional-exam-engine.js",
+      "diagram-renderer.js",
+      "cloud-sync-core.js",
+      "professional-exam-config.js",
+      "question-bank-core.js",
+      "cbt-engine.js",
       "launch.html",
       "phase11.html",
       "phase12.html",

@@ -1,0 +1,21 @@
+{
+  "name": "medpath-learning-api",
+  "version": "14.3.4",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "zod": "^3.24.2"
+  },
+  "description": "MedPath Learning 14.3.4 \u2014 secure server-side direct multi-provider AI routing"
+}

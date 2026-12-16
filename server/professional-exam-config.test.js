@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import config from '../professional-exam-config.js';
+const {PROGRAMMES,validateSelection}=config;
+
+test('provides four separate programme professional exam environments',()=>{assert.deepEqual(Object.keys(PROGRAMMES),['medicine-surgery','pharmacy','medical-laboratory-science','nursing']);assert.equal(PROGRAMMES['medicine-surgery'].stages.length,4);assert.equal(PROGRAMMES.pharmacy.stages[0].id,'pharmacy-course-practice');assert.equal(PROGRAMMES.pharmacy.stages[1].id,'pcn-pep');assert.equal(PROGRAMMES['medical-laboratory-science'].stages.length,2);assert.equal(PROGRAMMES.nursing.stages.length,2);});
+test('validates MBBS stages and prevents cross-programme exam mixing',()=>{assert.equal(validateSelection({programme:'medicine-surgery',stageId:'final-professional',format:'osce'}).valid,true);assert.equal(validateSelection({programme:'pharmacy',stageId:'final-professional',format:'osce'}).valid,false);});
+test('Pharmacy PEP is explicitly post-internship and CBT-only',()=>{const pep=PROGRAMMES.pharmacy.stages.find(stage=>stage.id==='pcn-pep');assert.match(pep.levelHint,/internship/i);assert.deepEqual(pep.formats,['mcq']);assert.equal(pep.practiceOnly,true);});
+test('Medical Laboratory first and final professional formats match the historical IUO source',()=>{const [first,final]=PROGRAMMES['medical-laboratory-science'].stages;assert.equal(first.officialMcqCount,50);assert.ok(first.formats.includes('practical')&&first.formats.includes('viva'));assert.equal(final.officialMcqCount,50);assert.match(final.passRule,/50%/);});
+test('Nursing General Nursing OSCE and Midwifery CBT are distinguished',()=>{const [general,midwifery]=PROGRAMMES.nursing.stages;assert.ok(general.formats.includes('osce')&&general.formats.includes('practical')&&general.formats.includes('viva'));assert.ok(midwifery.formats.includes('mcq')&&midwifery.formats.includes('practical')&&midwifery.formats.includes('viva'));assert.ok(!midwifery.formats.includes('osce'));});
+test('rejects unknown stage and unsupported format',()=>{assert.equal(validateSelection({programme:'nursing',stageId:'first-professional',format:'mcq'}).valid,false);assert.equal(validateSelection({programme:'nursing',stageId:'general-nursing-qualifying',format:'ospe'}).valid,false);});

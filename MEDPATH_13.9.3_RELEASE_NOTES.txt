@@ -1,0 +1,14 @@
+MEDPATH LEARNING 13.9.3 — NAVIGATION & ASSESSMENT REFINEMENT
+
+Changes in this source update:
+- Main MedPath navigation now has its own independently scrollable full-height sidebar.
+- Settings categories are presented as a persistent vertical sidebar with the selected settings panel alongside it.
+- AI Tutor course/topic history keys are separated by programme, academic level, course and topic. Switching topics saves the previous topic thread before loading the next.
+- CBT is presented as an embedded module without a duplicate welcome/sign-in gate or duplicate application-wide sidebar. Main MedPath remains the account entry point.
+- CBT access is restricted to 100 Level. Theoretical AI question generation remains available across 100–600 Level.
+- Theoretical questions are stored in a separate programme-and-level-scoped Theory Question Bank, separate from the MCQ CBT bank, and can be reviewed from the Theory panel.
+
+IMPORTANT VALIDATION NOTES:
+- Online AI generation still requires the deployed API to have the matching routes and a valid signed-in session from the main MedPath entry.
+- Offline CBT can only use question data already present in the local MCQ bank.
+- Build and perform the manual UI/API tests before installing or deploying.

@@ -1,0 +1,19 @@
+MEDPATH LEARNING 14.0.0 — LOCAL VERIFICATION
+
+PASS
+- Node syntax check: server/index.js
+- Node syntax check: server/ai-service.js
+- Node syntax check: server/auth-session.js
+- Node syntax check: desktop/main.cjs
+- Inline JavaScript syntax: launch.html, phase12.html, web/launch.html, web/phase12.html
+- Backend unit tests: 18 passed, 0 failed
+- Regression coverage includes short legacy refresh-token acceptance and expiry normalization.
+- Root package exposes npm run build-win.
+
+NOT VERIFIED IN THIS BUILD ENVIRONMENT
+- npm install was attempted but timed out while retrieving dependencies; this environment did not complete dependency installation.
+- Windows NSIS installer build was not run here.
+- Live Supabase sign-in/refresh and real Gemini calls require the owner's deployed environment and credentials; they were not simulated or claimed as passed.
+
+DEPLOYMENT
+The server/index.js and server/auth-session.js changes must be deployed to the existing Render service (root directory server). Keep the current Supabase project and existing environment variables. Do not reset users or database data.

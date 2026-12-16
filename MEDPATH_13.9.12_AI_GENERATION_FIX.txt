@@ -1,0 +1,17 @@
+MedPath Learning 13.9.12 – AI MCQ and Theoretical Question Generation Reliability Fix
+
+Changes:
+- Updated the backend health version to 13.9.12 so deployment can be verified.
+- Improved generation output budgets for both MCQ and theoretical question generation.
+- Reduced batch sizes to reliable choices: MCQ 1/3/5/10; theory 1/3/5.
+- Added clearer handling for provider overload/quota, timeout, and incomplete AI output.
+- Added server-side diagnostic logging for generation failures without exposing provider secrets to students.
+- Kept existing saved question banks and local data intact.
+
+Important deployment step:
+The AI generation endpoints run on the hosted Render backend, not only in the desktop UI. Deploy the updated server/ folder to the existing Render service before testing generation. After deployment, /api/health must report version 13.9.12. Existing AI_API_KEY, AI_PROVIDER=gemini, and AI_MODEL settings remain in Render; do not paste secrets into chat.
+
+Validation performed:
+- server/index.js JavaScript syntax check passed.
+- Package JSON files parsed successfully.
+- No live provider generation test was possible from this archive because the deployed environment secrets are not available here.

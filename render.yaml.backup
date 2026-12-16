@@ -1,0 +1,76 @@
+services:
+  - type: web
+    name: medpath-learning-api
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22.16.0
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: AI_FREE_TIER_ONLY
+        value: "true"
+      - key: AI_PROVIDER_ORDER
+        value: cloudflare,groq,gemini
+      - key: AI_TUTOR_PROVIDERS
+        value: cloudflare,groq,gemini
+      - key: AI_QUESTION_GENERATION_PROVIDERS
+        value: groq,cloudflare,gemini
+      - key: AI_ACADEMIC_RESEARCH_PROVIDERS
+        value: cloudflare,groq,gemini
+      - key: AI_PROFESSIONAL_EXAMS_PROVIDERS
+        value: groq,cloudflare,gemini
+      - key: AI_DIAGRAMS_PROVIDERS
+        value: cloudflare,groq,gemini
+      - key: AI_VISION_PROVIDERS
+        value: cloudflare,groq,gemini
+      - key: AI_VOICE_PROVIDERS
+        value: groq,gemini
+      - key: CLOUDFLARE_ACCOUNT_ID
+        sync: false
+      - key: CLOUDFLARE_API_TOKEN
+        sync: false
+      - key: CLOUDFLARE_AI_MODEL
+        value: "@cf/zai-org/glm-4.7-flash"
+      - key: CLOUDFLARE_VISION_MODEL
+        value: "@cf/qwen/qwen3.8-27b"
+      - key: CLOUDFLARE_FREE_PLAN_CONFIRMED
+        value: "false"
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: "openai/gpt-oss-20b"
+      - key: GROQ_VISION_MODEL
+        value: "qwen/qwen3.8-27b"
+      - key: GROQ_TRANSCRIPTION_MODEL
+        value: "whisper-large-v3-turbo"
+      - key: GROQ_FREE_PLAN_CONFIRMED
+        value: "false"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: "gemini-3.5-flash-lite"
+      - key: GEMINI_VISION_MODEL
+        value: "gemini-3.5-flash-lite"
+      - key: GEMINI_USE_COMPLIANCE_CONFIRMED
+        value: "false"
+      - key: AI_DAILY_LIMIT
+        value: "80"
+      - key: AI_CLOUDFLARE_DAILY_LIMIT
+        value: "25"
+      - key: AI_GROQ_DAILY_LIMIT
+        value: "80"
+      - key: AI_GEMINI_DAILY_LIMIT
+        value: "20"
+      - key: TAVILY_API_KEY
+        sync: false
+      - key: TAVILY_FREE_TIER_CONFIRMED
+        value: "false"
+      - key: ALLOWED_ORIGINS
+        sync: false

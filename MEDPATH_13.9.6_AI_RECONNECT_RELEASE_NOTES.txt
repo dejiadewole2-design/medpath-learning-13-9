@@ -1,0 +1,18 @@
+MEDPATH LEARNING 13.9.6 — AI CONNECTION & SESSION RESILIENCE
+
+Changes
+- Embedded CBT MCQ generation now sends authenticated requests through the main MedPath page API bridge. The CBT no longer depends on a second Supabase login/session.
+- Theory generation continues to use the shared main MedPath API client and the /api/questions/generate-theory endpoint.
+- Shared API requests retry transient network failures and HTTP 502/503/504 responses up to three attempts.
+- Temporary network failures do not erase the saved sign-in session. The app retries session refresh and backend health checks when connectivity returns, when the window regains focus, and when the app becomes visible.
+- Offline CBT continues to use locally saved question-bank material. New AI generation still requires internet access and a reachable deployed backend/provider.
+
+Required deployment
+- Deploy the server folder in this project to the existing Render service.
+- Preserve existing Render environment variables. Confirm AI_API_KEY is present, AI_PROVIDER=gemini, and AI_MODEL is set to the model already tested on this account (for example gemini-3.5-flash-lite). Do not put provider keys in the desktop app.
+- After deployment, /api/health should report version 13.9.6 and aiConfigured=true.
+- Then test both POST /api/questions/generate and POST /api/questions/generate-theory while signed into MedPath.
+
+Limitations
+- AI generation cannot run without internet because it calls the hosted AI provider. Offline mode is for saved/local question banks, notes, and previously downloaded learning content.
+- A genuinely expired/revoked refresh token still requires the student to sign in again. Temporary outages do not.

@@ -1,0 +1,14 @@
+MEDPATH LEARNING 14.0.0
+
+WINDOWS DESKTOP BUILD
+1. Extract the ZIP to a normal folder.
+2. Open PowerShell in that folder (the folder containing package.json).
+3. Run: npm install
+4. Run: npm run build-win
+5. Installer output is written to the release folder.
+
+BACKEND DEPLOYMENT
+Deploy the server folder to the existing Render service (Root Directory: server; Build: npm install; Start: npm start). Preserve the existing Render environment variables. Do not upload or commit .env.
+
+Run tests with: npm run api:test
+No database reset or account deletion is required.

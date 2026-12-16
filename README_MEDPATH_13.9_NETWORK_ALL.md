@@ -55,7 +55,7 @@ The hosting/database can be free within quotas. AI use is not guaranteed unlimit
    - `AI_MODEL` = `gemini-3.8-flash` (or an available model ID)
    - `ALLOWED_ORIGINS` = exact hosted frontend origin(s), comma-separated; for the Electron desktop file origin, leave it out because requests are bearer-token protected and Electron uses a null origin
 5. Deploy. Copy the service URL, e.g. `https://medpath-learning-api.onrender.com`.
-6. Open `https://YOUR-API-DOMAIN/api/health`. It should return `status: healthy`, `version: 13.9.0`, and service configuration flags.
+6. Open `https://YOUR-API-DOMAIN/api/health`. It should return `status: healthy`, `version: 13.9.2`, and service configuration flags.
 
 Render Free can sleep after 15 minutes idle. The first request after sleep may be slow. This is a free-plan limitation, not a MedPath fault.
 

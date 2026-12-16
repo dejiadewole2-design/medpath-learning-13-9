@@ -1,0 +1,14 @@
+MEDPATH LEARNING 14.1.0 — WINDOWS BUILD
+
+This archive is packaged with package.json at the ZIP extraction root.
+
+1. Extract the ZIP into a new folder.
+2. Confirm package.json is directly inside that extracted folder.
+3. Open PowerShell in that folder.
+4. Run: npm install
+5. After installation succeeds, run: npm run build-win
+6. The Windows installer is written to the release folder.
+
+Do not copy .env files into this archive. Keep your existing Render and Supabase environment settings unchanged.
+
+Programme-specific assessment simulations require a working signed-in AI connection. Existing offline notes, progress and locally saved records remain in their existing programme/level storage namespaces.

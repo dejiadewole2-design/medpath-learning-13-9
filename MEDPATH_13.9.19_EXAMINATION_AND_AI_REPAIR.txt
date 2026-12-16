@@ -1,0 +1,24 @@
+MEDPATH LEARNING 13.9.19 — EXAMINATION & AI QUESTION GENERATION REPAIR
+
+This release keeps one native MedPath Learning application. It does not add a separate CBT application.
+
+Repairs:
+- Fixed Examination Centre course selector construction. Course catalogue entries are [code, name] pairs; the previous code treated them as objects, leaving the course selector empty and preventing AI CBT requests from selecting a course.
+- AI CBT now sends the course code expected by the backend schema (the full course title remains in the generation instructions).
+- Fixed course-code matching so spacing differences such as CHM 101 / CHM101 do not hide saved questions.
+- Reworked bundled MCQ migration to build the 1,990-question seed bank in memory and write it once, rather than repeatedly serialising the growing bank for every question. This prevents the Examination Centre from appearing stuck on “Preparing your local question bank…”.
+- Reworked legacy theory migration to batch its write and preserve existing model answers/marking guides.
+- Offline CBT and Offline Theory now open a clear practice workspace even when the selected filter has no saved questions, with a direct route to the relevant bank.
+- AI generation errors now include a short provider diagnostic instead of always hiding the cause behind a generic message.
+- Retains the single-app architecture and the four native examination modes.
+
+Verification performed:
+- All inline JavaScript blocks pass syntax compilation.
+- Backend JavaScript passes node --check.
+- Backend tests pass (13/13).
+- ZIP integrity checked after packaging.
+
+Important deployment note:
+- Desktop/UI repairs are in this package.
+- The improved backend diagnostic messages require deploying the included server/ folder to the existing Render service and confirming its deployment succeeds. AI generation still requires a valid shared MedPath sign-in session, internet access, and a working Gemini API key/model configured on Render.
+- No live Render AI generation or real Electron interaction test is claimed by this release package.

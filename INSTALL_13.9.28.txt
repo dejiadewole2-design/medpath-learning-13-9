@@ -1,0 +1,14 @@
+MEDPATH LEARNING 13.9.28 — MEDICINE & SURGERY LEARNING UPGRADE
+
+This is an upgrade to the existing MedPath Learning application. It preserves the current app identity and local data.
+
+Windows build (from this folder):
+  npm install
+  npm run build:win
+
+Installer output:
+  release\MedPath-Learning-Setup-13.9.28.exe
+
+The hosted API is separate. This UI upgrade uses the existing /api/tutor/chat endpoint and existing account session. It does not require a new login or new Supabase project.
+
+Before deployment, validate current IUO professional exam rules and review generated medical content.

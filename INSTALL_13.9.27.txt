@@ -1,0 +1,24 @@
+MEDPATH LEARNING 13.9.27 — AUTH RECOVERY STABILIZATION
+
+This is a source repair package, not a prebuilt Windows installer.
+
+IMPORTANT
+- Do not uninstall the existing MedPath app.
+- Do not clear app data or browser storage.
+- Do not delete the old project folder.
+- Keep the current Supabase and Render environment variables unchanged.
+
+WHAT WAS FIXED
+- A valid access token is no longer discarded just because the saved refresh token is incomplete or the account service is temporarily unavailable.
+- Automatic retry continues when the API is healthy but account-session restoration is still pending.
+- Login is not reported as successful unless both secure session tokens are returned.
+- Desktop and web authentication/network code are aligned.
+- API health version is 13.9.27 after the updated server is deployed.
+
+DEPLOYMENT
+The app and hosted API are separate. The Windows app package uses launch.html and phase12.html. Render runs the server/ directory (render.yaml rootDir=server). Deploy both matching parts. Keep the existing Render environment variables; do not replace or expose secrets.
+
+VALIDATION
+Server tests passed 13/13; browser script and server syntax checks passed. A real Supabase refresh cycle and live Render deployment were not run here. Confirm the hosted /api/health response reports 13.9.27 before expecting the new backend behavior.
+
+See MEDPATH_13.9.27_AUTH_RECOVERY_STABILIZATION.md for review findings and details.

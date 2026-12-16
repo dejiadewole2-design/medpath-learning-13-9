@@ -1,0 +1,9 @@
+MEDPATH LEARNING 13.9.29 — AUTHENTICATION REPAIR
+
+IMPORTANT: Deploy the updated server folder to the existing Render service first. The repository render.yaml sets rootDir=server. Do not create a new Render service and do not change Supabase credentials.
+
+Then build the Windows app from the project root:
+  npm install
+  npm run build:win
+
+Keep the previous installation and its local data. Install the new build over the existing application only after backing up the MedPath folder.

@@ -20,3 +20,13 @@ test('does not invent missing renewal tokens', () => {
   const out = normalizeAuthPayload({access_token:'access'});
   assert.equal(out.session.refresh_token,'');
 });
+
+test('accepts a short legacy opaque refresh token without changing it', () => {
+  const out = normalizeAuthPayload({access_token:'access',refresh_token:'a1b2c3d4e5f6',user:{id:'u'}});
+  assert.equal(out.session.refresh_token,'a1b2c3d4e5f6');
+});
+
+test('normalizes expiry timestamps expressed in milliseconds', () => {
+  const out = normalizeAuthPayload({access_token:'access',refresh_token:'renew',expires_at:1900000000000});
+  assert.equal(out.session.expires_at,1900000000);
+});

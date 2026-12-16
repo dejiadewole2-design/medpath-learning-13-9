@@ -5,13 +5,13 @@
 #medpath-nav a:hover,#medpath-nav button:hover{background:#4f8cff;color:#fff}
 #medpath-nav .mp-current{font-weight:500;color:#c9d8f2;font-size:12px}
 @media(max-width:520px){#medpath-nav{gap:7px;padding:9px}#medpath-nav .mp-brand{width:100%}#medpath-nav a,#medpath-nav button{flex:1}}
-</style></head><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#0b6e5b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="CBT Hub"><body><script id="medpath-navigation-script">(()=>{if(document.getElementById('medpath-nav'))return;const bar=document.createElement('nav');bar.id='medpath-nav';const title=document.title||'Learning Centre';bar.innerHTML='<span class="mp-brand">MedPath Learning</span><span class="mp-current">'+title.replace(/[<>]/g,'')+'</span><button type="button" id="mp-back">← Back</button><a href="index.html?view=cbt-exam">CBT Centre</a><a href="index.html?view=dashboard">Home</a>';document.body.insertBefore(bar,document.body.firstChild);document.getElementById('mp-back').addEventListener('click',()=>{if(history.length>1&&document.referrer&&new URL(document.referrer).origin===location.origin)history.back();else location.href='index.html?view=cbt-exam'});})();</script><title>Biology CBT Simulator</title>
+</style></head><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#2869d8"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="CBT Hub"><body><script id="medpath-navigation-script">(()=>{if(document.getElementById('medpath-nav'))return;const bar=document.createElement('nav');bar.id='medpath-nav';const title=document.title||'Learning Centre';bar.innerHTML='<span class="mp-brand">MedPath Learning</span><span class="mp-current">'+title.replace(/[<>]/g,'')+'</span><button type="button" id="mp-back">← Back</button><a href="index.html?view=cbt-exam">CBT Centre</a><a href="index.html?view=dashboard">Home</a>';document.body.insertBefore(bar,document.body.firstChild);document.getElementById('mp-back').addEventListener('click',()=>{if(history.length>1&&document.referrer&&new URL(document.referrer).origin===location.origin)history.back();else location.href='index.html?view=cbt-exam'});})();</script><title>Biology CBT Simulator</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* layout: single exam column with question palette below */
-:root{--bg:#f3f6f5;--card:#fff;--fg:#14231f;--mute:#586b65;--line:#cfdad6;--acc:#0b6e5b;--on:#fff;--ok:#18733a;--bad:#b3261e;--warn:#9a5b00}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1715;--card:#17221f;--fg:#e4eeea;--mute:#9bafa8;--line:#2d3d38;--acc:#54c7ae;--on:#06231c;--ok:#6fd08c;--bad:#ff8a80;--warn:#f0b45a;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0f1715;--card:#17221f;--fg:#e4eeea;--mute:#9bafa8;--line:#2d3d38;--acc:#54c7ae;--on:#06231c;--ok:#6fd08c;--bad:#ff8a80;--warn:#f0b45a;color-scheme:dark}
+:root{--bg:#f3f6fc;--card:#fff;--fg:#17243a;--mute:#5c6c85;--line:#d2ddef;--acc:#2869d8;--on:#fff;--ok:#2869d8;--bad:#b3261e;--warn:#9a5b00}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1220;--card:#121d30;--fg:#edf3ff;--mute:#9fb0ca;--line:#293a55;--acc:#4f8cff;--on:#ffffff;--ok:#6fd08c;--bad:#ff8a80;--warn:#f0b45a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1220;--card:#121d30;--fg:#edf3ff;--mute:#9fb0ca;--line:#293a55;--acc:#4f8cff;--on:#ffffff;--ok:#6fd08c;--bad:#ff8a80;--warn:#f0b45a;color-scheme:dark}
 body{background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
 main{max-width:720px;margin:auto;padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 h1{font-size:1.5rem;margin:0 0 4px}h2{font-size:1.1rem;margin:28px 0 8px}
@@ -47,6 +47,24 @@ table{width:100%;border-collapse:collapse}td{padding:6px 0;border-bottom:1px sol
 .b-ok{background:var(--ok)}.b-fair{background:var(--acc)}.b-warn{background:var(--warn)}.b-bad{background:var(--bad)}
 @media (max-width:520px){.tr{grid-template-columns:1fr auto}.tr .bar2{grid-column:1/-1;order:3}}
 .sv{width:100%;height:auto;max-width:36rem}.sv text{fill:var(--mute);font-size:9px}.sv .ln{stroke:var(--acc);fill:none;stroke-width:2}.sv .pl{stroke:var(--warn);stroke-dasharray:4 3;stroke-width:1}.sv circle{fill:var(--acc)}
+
+/* MedPath blue CBT question styling */
+.exam .card{background:#eaf1ff;border-color:#b7cbed;color:#17243a;border-radius:14px}
+.exam .opt{background:#dce8fb;color:#17243a;border-color:#b4c9ed;border-radius:10px}
+.exam .opt[aria-pressed="true"]{background:#c4d9ff;border:2px solid #2869d8;color:#102b55}
+:root[data-theme="dark"] .exam .card{background:#121d30;color:#edf3ff;border-color:#293a55}
+:root[data-theme="dark"] .exam .opt{background:#1b3152;color:#eaf2ff;border-color:#45648f}
+:root[data-theme="dark"] .exam .opt[aria-pressed="true"]{background:#244d83;color:#fff;border-color:#76a8ff}
+.calc-box{background:#eaf1ff;border:1px solid #b7cbed;border-radius:12px;padding:12px;margin-top:12px;color:#17243a}
+.calc-box summary{cursor:pointer;font-weight:700;color:#2869d8}
+.calc-display{width:100%;background:#fff;color:#17243a;border:1px solid #b4c9ed;padding:12px;border-radius:8px;text-align:right;font-size:20px;margin:10px 0}
+.calc-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.calc-keys button{background:#dce8fb;color:#17243a;border:1px solid #b4c9ed;border-radius:8px;padding:10px}
+.calc-keys button.calc-equals{background:#2869d8;color:#fff;border-color:#2869d8}
+:root[data-theme="dark"] .calc-box{background:#162945;color:#edf3ff;border-color:#45648f}
+:root[data-theme="dark"] .calc-display{background:#0b1729;color:#fff;border-color:#45648f}
+:root[data-theme="dark"] .calc-keys button{background:#203d66;color:#fff;border-color:#5275a7}
+
 </style>
 <main id="app"></main>
 <script>

@@ -5,13 +5,13 @@
 #medpath-nav a:hover,#medpath-nav button:hover{background:#4f8cff;color:#fff}
 #medpath-nav .mp-current{font-weight:500;color:#c9d8f2;font-size:12px}
 @media(max-width:520px){#medpath-nav{gap:7px;padding:9px}#medpath-nav .mp-brand{width:100%}#medpath-nav a,#medpath-nav button{flex:1}}
-</style></head><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#0b6e5b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="CBT Hub"><body><script id="medpath-navigation-script">(()=>{if(document.getElementById('medpath-nav'))return;const bar=document.createElement('nav');bar.id='medpath-nav';const title=document.title||'Learning Centre';bar.innerHTML='<span class="mp-brand">MedPath Learning</span><span class="mp-current">'+title.replace(/[<>]/g,'')+'</span><button type="button" id="mp-back">← Back</button><a href="index.html?view=cbt-exam">CBT Centre</a><a href="index.html?view=dashboard">Home</a>';document.body.insertBefore(bar,document.body.firstChild);document.getElementById('mp-back').addEventListener('click',()=>{if(history.length>1&&document.referrer&&new URL(document.referrer).origin===location.origin)history.back();else location.href='index.html?view=cbt-exam'});})();</script><title>PHY 101 CBT Simulator</title>
+</style></head><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#2869d8"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="CBT Hub"><body><script id="medpath-navigation-script">(()=>{if(document.getElementById('medpath-nav'))return;const bar=document.createElement('nav');bar.id='medpath-nav';const title=document.title||'Learning Centre';bar.innerHTML='<span class="mp-brand">MedPath Learning</span><span class="mp-current">'+title.replace(/[<>]/g,'')+'</span><button type="button" id="mp-back">← Back</button><a href="index.html?view=cbt-exam">CBT Centre</a><a href="index.html?view=dashboard">Home</a>';document.body.insertBefore(bar,document.body.firstChild);document.getElementById('mp-back').addEventListener('click',()=>{if(history.length>1&&document.referrer&&new URL(document.referrer).origin===location.origin)history.back();else location.href='index.html?view=cbt-exam'});})();</script><title>PHY 101 CBT Simulator</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* layout: single exam column with question palette below */
-:root{--bg:#f3f6f5;--card:#fff;--fg:#14231f;--mute:#586b65;--line:#cfdad6;--acc:#0b6e5b;--on:#fff;--ok:#18733a;--bad:#b3261e;--warn:#9a5b00}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1715;--card:#17221f;--fg:#e4eeea;--mute:#9bafa8;--line:#2d3d38;--acc:#54c7ae;--on:#06231c;--ok:#6fd08c;--bad:#ff8a80;--warn:#f0b45a;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0f1715;--card:#17221f;--fg:#e4eeea;--mute:#9bafa8;--line:#2d3d38;--acc:#54c7ae;--on:#06231c;--ok:#6fd08c;--bad:#ff8a80;--warn:#f0b45a;color-scheme:dark}
+:root{--bg:#f3f6fc;--card:#fff;--fg:#17243a;--mute:#5c6c85;--line:#d2ddef;--acc:#2869d8;--on:#fff;--ok:#2869d8;--bad:#b3261e;--warn:#9a5b00}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1220;--card:#121d30;--fg:#edf3ff;--mute:#9fb0ca;--line:#293a55;--acc:#4f8cff;--on:#ffffff;--ok:#6fd08c;--bad:#ff8a80;--warn:#f0b45a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1220;--card:#121d30;--fg:#edf3ff;--mute:#9fb0ca;--line:#293a55;--acc:#4f8cff;--on:#ffffff;--ok:#6fd08c;--bad:#ff8a80;--warn:#f0b45a;color-scheme:dark}
 body{background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
 main{max-width:720px;margin:auto;padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 h1{font-size:1.5rem;margin:0 0 4px}h2{font-size:1.1rem;margin:28px 0 8px}
@@ -47,6 +47,35 @@ table{width:100%;border-collapse:collapse}td{padding:6px 0;border-bottom:1px sol
 .b-ok{background:var(--ok)}.b-fair{background:var(--acc)}.b-warn{background:var(--warn)}.b-bad{background:var(--bad)}
 @media (max-width:520px){.tr{grid-template-columns:1fr auto}.tr .bar2{grid-column:1/-1;order:3}}
 .sv{width:100%;height:auto;max-width:36rem}.sv text{fill:var(--mute);font-size:9px}.sv .ln{stroke:var(--acc);fill:none;stroke-width:2}.sv .pl{stroke:var(--warn);stroke-dasharray:4 3;stroke-width:1}.sv circle{fill:var(--acc)}
+
+/* MedPath blue CBT question styling */
+.exam .card{background:#eaf1ff;border-color:#b7cbed;color:#17243a;border-radius:14px}
+.exam .opt{background:#dce8fb;color:#17243a;border-color:#b4c9ed;border-radius:10px}
+.exam .opt[aria-pressed="true"]{background:#c4d9ff;border:2px solid #2869d8;color:#102b55}
+:root[data-theme="dark"] .exam .card{background:#121d30;color:#edf3ff;border-color:#293a55}
+:root[data-theme="dark"] .exam .opt{background:#1b3152;color:#eaf2ff;border-color:#45648f}
+:root[data-theme="dark"] .exam .opt[aria-pressed="true"]{background:#244d83;color:#fff;border-color:#76a8ff}
+.calc-box{background:#eaf1ff;border:1px solid #b7cbed;border-radius:12px;padding:12px;margin-top:12px;color:#17243a}
+.calc-box summary{cursor:pointer;font-weight:700;color:#2869d8}
+.calc-display{width:100%;background:#fff;color:#17243a;border:1px solid #b4c9ed;padding:12px;border-radius:8px;text-align:right;font-size:20px;margin:10px 0}
+.calc-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.calc-keys button{background:#dce8fb;color:#17243a;border:1px solid #b4c9ed;border-radius:8px;padding:10px}
+.calc-keys button.calc-equals{background:#2869d8;color:#fff;border-color:#2869d8}
+:root[data-theme="dark"] .calc-box{background:#162945;color:#edf3ff;border-color:#45648f}
+:root[data-theme="dark"] .calc-display{background:#0b1729;color:#fff;border-color:#45648f}
+:root[data-theme="dark"] .calc-keys button{background:#203d66;color:#fff;border-color:#5275a7}
+
+
+.calc-box{display:block!important;width:100%;min-width:0;box-sizing:border-box;margin-top:14px;padding:14px;background:#142844!important;border:1px solid #45648f!important;border-radius:12px;color:#edf3ff!important}
+.calc-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;color:#d9e7ff}
+.calc-display{box-sizing:border-box;min-width:0;width:100%;min-height:52px;font-size:clamp(20px,3vw,27px);background:#09172a!important;color:#fff!important;border:1px solid #5275a7!important}
+.calc-tools{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:8px 0}
+.calc-keys{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.calc-keys button,.calc-tools button{min-width:0;min-height:44px;padding:8px 3px;background:#203d66!important;color:#fff!important;border:1px solid #5275a7!important;border-radius:8px;touch-action:manipulation}
+.calc-keys button.calc-equals{background:#2869d8!important;border-color:#8bb5ff!important}
+.calc-history{max-height:80px;overflow:auto;overflow-wrap:anywhere;margin-top:8px;padding:8px;background:#0d1d33;border-radius:8px;color:#c9dcff;font-size:12px}
+@media(max-width:600px){.calc-box{padding:10px}.calc-keys,.calc-tools{gap:5px}.calc-keys button,.calc-tools button{min-height:46px;padding:7px 2px}}
+@media(max-width:360px){.calc-keys{grid-template-columns:repeat(4,minmax(0,1fr))}.calc-tools{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 <main id="app"></main>
 <script>
@@ -70,16 +99,22 @@ function menu(){cur=null;S=null;app.innerHTML=`<p><a href="index.html">← CBT P
 const left=()=>Math.max(0,S.end-Date.now());
 const fmt=ms=>{const s=Math.ceil(ms/1000);return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
 function submit(){if(S.stage==="done")return;tick();S.used=DUR-left();S.stage="done";confirming=false;record();save();render();scrollTo(0,0)}
+
+function needsCalc(q){return /\b(number|calculate|compute|determine|find|what is|how many|how much|mass|moles|volume|concentration|molarity|resistance|voltage|current|power|energy|speed|velocity|acceleration|distance|time|force|work|pressure|density|frequency|wavelength|temperature|heat|percentage|percent|ratio|log|pH|half-life|half life|resonance)\b/i.test((q.q||'')+' '+(q.t||''))||/kinematics|dynamics|stoichiometry|gas laws|electrochemistry|thermochemistry|mechanics|electricity|waves|trigonometry|algebra|calculus/i.test((q.t||''))}
+const paperCalc={value:'',memory:0,history:[]};
+function calculatorHTML(){return `<section class="calc-box" aria-label="Scientific calculator"><div class="calc-head"><b>🧮 Scientific calculator</b><span class="m">Below question · responsive</span></div><input class="calc-display" id="paper-calc" inputmode="decimal" aria-label="Calculator display" autocomplete="off" placeholder="0" value="${paperCalc.value.replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]))}"><div class="calc-tools">${['sin(','cos(','tan(','log(','ln(','√','x²','xʸ','π','M+','MR','MC','Ans','⌫','AC'].map(k=>`<button type="button" data-calc="${k}">${k}</button>`).join('')}</div><div class="calc-keys">${['7','8','9','÷','(','4','5','6','×',')','1','2','3','−','^','0','.','%','+','='].map(k=>`<button type="button" class="${k==='='?'calc-equals':''}" data-calc="${k}">${k}</button>`).join('')}</div><div class="calc-history" id="paper-calc-history" aria-live="polite">${paperCalc.history.slice(-3).map(x=>x.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))).join('<br>')}</div><p class="m">Use only where calculator use is permitted. Trigonometric functions use radians.</p></section>`}
+function bindCalculator(){const box=app.querySelector('.calc-box');if(!box)return;const d=box.querySelector('#paper-calc'),hist=box.querySelector('#paper-calc-history');d.value=paperCalc.value;const evaluate=raw=>{let e=raw.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/\bpi\b/gi,'Math.PI').replace(/sqrt\(/gi,'Math.sqrt(').replace(/sin\(/gi,'Math.sin(').replace(/cos\(/gi,'Math.cos(').replace(/tan\(/gi,'Math.tan(').replace(/log\(/gi,'Math.log10(').replace(/ln\(/gi,'Math.log(').replace(/\^/g,'**');if(!/^[0-9+*/().,\s%-]*$/.test(e.replace(/Math\.(?:PI|sqrt|sin|cos|tan|log10|log)/g,'')))throw Error();const n=Function('"use strict";return ('+e+')')();if(!Number.isFinite(n))throw Error();return String(Number(n.toPrecision(12)))};const calculate=()=>{try{const r=evaluate(d.value);paperCalc.history.push(d.value+' = '+r);paperCalc.history=paperCalc.history.slice(-20);paperCalc.value=r;d.value=r;hist.innerHTML=paperCalc.history.slice(-3).map(x=>x.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))).join('<br>')}catch(e){d.value='Error';paperCalc.value=''}};d.oninput=()=>paperCalc.value=d.value;box.querySelectorAll('[data-calc]').forEach(b=>b.onclick=()=>{const k=b.dataset.calc;let v=d.value;if(k==='AC')v='';else if(k==='⌫')v=v.slice(0,-1);else if(k==='√')v+='sqrt(';else if(k==='π')v+='pi';else if(k==='×')v+='*';else if(k==='÷')v+='/';else if(k==='−')v+='-';else if(k==='%')v+='/100';else if(k==='x²')v='('+v+')^2';else if(k==='xʸ')v+='^';else if(['sin(','cos(','tan(','log(','ln('].includes(k))v+=k;else if(k==='M+'){try{paperCalc.memory=Number(evaluate(v))}catch(e){}}else if(k==='MR')v+=paperCalc.memory;else if(k==='MC')paperCalc.memory=0;else if(k==='Ans')v+=paperCalc.history.length?paperCalc.history[paperCalc.history.length-1].split(' = ').pop():'';else if(k==='='){calculate();return}else v+=k;d.value=v;paperCalc.value=v});d.onkeydown=e=>{if(e.key==='Enter'||e.key==='='){e.preventDefault();calculate()}else if(e.key==='Escape'){d.value='';paperCalc.value=''}}}
+
 function render(){
  const back=`<button data-a="menu">All papers</button>`;
  if(S.stage==="start"){app.innerHTML=`${back}<h1>${P[cur].name}</h1><div class="card"><p>Questions: <b>${N}</b>. Time allowed: <b>${fmt(DUR)}</b> (minutes:seconds).</p><p>Choose one option per question. There is no negative marking. Do not consult notes.</p><p class="m">The paper submits itself when time runs out. After submission, click any question to open its explanation.</p><button class="p" data-a="start">Start examination</button></div>`;return}
  if(S.stage==="exam"){const q=Q[S.i],n=Object.keys(S.ans).length;
   app.innerHTML=`<div class="bar"><span>${n}/${N} answered</span><b id="t" class="${left()<3e5?"low":""}">${fmt(left())}</b></div>
-  <div class="exam"><div><div class="card"><div class="m">Question ${S.i+1} of ${N} · ${q.t}</div><p><b>${q.q}</b></p>${q.o.map((o,k)=>`<button class="opt" data-a="pick" data-k="${k}" aria-pressed="${S.ans[S.i]===k}">${L[k]}. ${o}</button>`).join("")}</div>
+  <div class="exam"><div><div class="card"><div class="m">Question ${S.i+1} of ${N} · ${q.t}</div><p><b>${q.q}</b></p>${q.o.map((o,k)=>`<button class="opt" data-a="pick" data-k="${k}" aria-pressed="${S.ans[S.i]===k}">${L[k]}. ${o}</button>`).join("")}${needsCalc(q)?calculatorHTML():''}</div>
   <div class="row nav"><button data-a="go" data-k="${S.i-1}" ${S.i?"":"disabled"}>Previous</button><button data-a="flag">${S.flag[S.i]?"Remove flag":"Flag for review"}</button><button class="p" data-a="go" data-k="${S.i+1}" ${S.i<N-1?"":"disabled"}>Next</button></div></div>
   <aside><div class="grid">${Q.map((_,k)=>`<button data-a="go" data-k="${k}" class="${k in S.ans?"done":""} ${S.flag[k]?"flag":""} ${k===S.i?"cur":""}">${k+1}</button>`).join("")}</div>
   <div class="card">${confirming?`<p>Submit now? ${N-n} unanswered. You cannot change answers afterwards.</p><div class="row"><button data-a="cancel">Keep working</button><button class="p" data-a="submit">Yes, submit</button></div>`:`<button data-a="ask">Submit examination</button>`}</div></aside></div>`;
-  const g=app.querySelector(".grid"),c=g.querySelector(".cur");g.scrollTop=c.offsetTop-g.offsetTop-g.clientHeight/2;return}
+  bindCalculator();const g=app.querySelector(".grid"),c=g.querySelector(".cur");g.scrollTop=c.offsetTop-g.offsetTop-g.clientHeight/2;return}
  const right=i=>S.ans[i]===Q[i].a,score=Q.filter((_,i)=>right(i)).length,T={};
  Q.forEach((q,i)=>{T[q.t]=T[q.t]||[0,0];T[q.t][1]++;if(right(i))T[q.t][0]++});
  app.innerHTML=`<h1>Your result</h1><div class="score">${score}/${N}</div><p>${Math.round(score/N*100)}% · time used ${fmt(S.used)}</p>${analysis(T,score)}

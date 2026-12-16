@@ -1,0 +1,20 @@
+MEDPATH 13.9.5 DEPLOYMENT NOTES
+
+1. Desktop project:
+   - Extract this ZIP into a NEW folder.
+   - Run npm install in the project root.
+   - Run npm run build:win.
+   - Test the unpacked app before installing.
+
+2. Backend (required for online AI theory generation):
+   - The current live API health response reported 13.9.0. The updated project server is 13.9.5 and includes the authenticated /api/questions/generate-theory route.
+   - Update the existing GitHub repository's server/ folder with this ZIP's server/ folder, preserving the existing Render environment variables.
+   - Commit and push the update to the branch connected to Render, or use Render's manual deploy after the source update.
+   - Do NOT delete or rotate existing Supabase/Gemini secrets.
+   - After deployment, open https://medpath-learning-api.onrender.com/api/health and confirm version is 13.9.5, authConfigured is true and aiConfigured is true.
+
+3. No provider API key belongs in the desktop CBT page. Keep AI_API_KEY and Supabase secrets only in Render environment variables.
+
+4. Offline:
+   - AI generation requires internet and a valid MedPath sign-in session.
+   - Saved/seeded MCQs can be practised offline from Offline / saved Question Bank practice.

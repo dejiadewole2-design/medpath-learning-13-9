@@ -1,0 +1,39 @@
+MEDPATH LEARNING 13.9.13 — AI WORKSPACE & SCROLLABLE SIDEBAR UPGRADE
+
+This release advances the AI workspace navigation while preserving the existing app, student data, question banks, login session, programme selection and backend connection settings.
+
+NEW IN 13.9.13
+- Dedicated AI sidebar now has its own independent vertical scrolling area on desktop, including a visible scrollbar and scroll containment so the sidebar can be browsed without scrolling the chat.
+- On smaller screens, the AI sidebar becomes a compact, vertically scrollable panel rather than a horizontal strip that hides tools.
+- Added an AI TOOLS & WORKSPACES section to the AI sidebar with direct navigation to:
+  * AI Free Study lesson generator
+  * AI MCQ Generator / CBT workspace (100 Level restriction remains enforced by the app)
+  * AI Theory Generator and saved theory bank
+  * Voice & Notes AI
+  * AI Study Coach / weak-area diagnosis
+- Sidebar shortcuts preserve the current signed-in session and programme/level context; they do not create another login.
+- Corrected theoretical AI generator count choices to 1, 3 or 5, matching the existing backend endpoint's maximum supported batch size and avoiding a predictable 10-question request rejection.
+- Existing AI Tutor modes, conversation history, learner feedback/mastery, file attachment UI, voice language selector, Free Study AI, notes voice tools, revision queue and question-bank saving behaviour are retained.
+
+IMPORTANT SCOPE NOTE
+This is the desktop/front-end AI workspace stage. The existing Render/Supabase/Gemini backend has not been modified or redeployed in this release. Advanced model prompt/schema work, provider fallback, expanded document/audio handling, server-side study-coach analytics and cloud persistence enhancements are reserved for the separately tested backend stage. Live AI availability still depends on the configured provider's free-tier quotas and the hosted backend being awake/available; free does not mean unlimited.
+
+DATA SAFETY
+- No localStorage data, chat history, notes, question banks, course records or user accounts are intentionally cleared or migrated by this patch.
+- Existing backend URL and authentication settings are unchanged.
+- The application does not embed provider secrets.
+
+VALIDATION
+- phase12.html inline JavaScript syntax: passed (5 inline script blocks checked).
+- desktop/main.cjs syntax: passed.
+- desktop/preload.cjs syntax: passed.
+- server/index.js syntax: passed (server source unchanged).
+- Further browser/Electron UI interaction and live provider verification are not claimed by this release note.
+
+INSTALLATION
+1. Extract the full ZIP into a new folder; do not overwrite or delete the previous version.
+2. Open the project folder in PowerShell.
+3. Run: npm install
+4. Run: npm start
+5. Sign in normally, open AI Tutor and scroll the AI sidebar independently. Try each item under AI TOOLS & WORKSPACES.
+6. Existing backend remains configured as before. Do not share .env files, API keys, service-role keys or email app passwords.

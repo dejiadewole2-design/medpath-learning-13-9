@@ -15,7 +15,7 @@ function buildMenu(){
     {label:'File',submenu:[{label:'Quick actions',accelerator:'CmdOrCtrl+K',click:()=>mainWindow?.webContents.send('medpath:command-palette')},{type:'separator'},{role:'close'},{role:'quit'}]},
     {label:'Edit',submenu:[{role:'undo'},{role:'redo'},{type:'separator'},{role:'cut'},{role:'copy'},{role:'paste'},{role:'selectAll'}]},
     {label:'View',submenu:[{role:'reload'},{role:'toggleDevTools'},{type:'separator'},{role:'resetZoom'},{role:'zoomIn'},{role:'zoomOut'},{type:'separator'},{role:'togglefullscreen'}]},
-    {label:'Help',submenu:[{label:'About MedPath Learning',click:()=>dialog.showMessageBox(mainWindow,{type:'info',title:'About MedPath Learning',message:'MedPath Learning 13.9',detail:'A local-first academic learning workspace. Keep regular backups of your study data.'})}]}
+    {label:'Help',submenu:[{label:'About MedPath Learning',click:()=>dialog.showMessageBox(mainWindow,{type:'info',title:'About MedPath Learning',message:'MedPath Learning 14.2.2',detail:'A local-first academic learning workspace. Keep regular backups of your study data.'})}]}
   ];Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 }
 ipcMain.handle('medpath:save-backup',async(_event,payload)=>{
@@ -32,5 +32,5 @@ ipcMain.handle('medpath:open-backup',async()=>{
   const stat=await fs.stat(result.filePaths[0]);if(stat.size>MAX_BACKUP_BYTES)throw new Error('Backup file exceeds 25 MB.');
   return {canceled:false,content:await fs.readFile(result.filePaths[0],'utf8')};
 });
-app.whenReady().then(()=>{buildMenu();session.defaultSession.setPermissionRequestHandler((webContents,permission,callback)=>{const ownApp=webContents.getURL().startsWith('file://');callback(ownApp&&['media','microphone'].includes(permission));});createWindow();app.on('activate',()=>{if(BrowserWindow.getAllWindows().length===0)createWindow();});});
+app.whenReady().then(()=>{buildMenu();const mediaPermissions=['media','microphone'];session.defaultSession.setPermissionCheckHandler((webContents,permission)=>{const ownApp=Boolean(webContents&&webContents.getURL().startsWith('file://'));return ownApp&&mediaPermissions.includes(permission);});session.defaultSession.setPermissionRequestHandler((webContents,permission,callback)=>{const ownApp=Boolean(webContents&&webContents.getURL().startsWith('file://'));callback(ownApp&&mediaPermissions.includes(permission));});createWindow();app.on('activate',()=>{if(BrowserWindow.getAllWindows().length===0)createWindow();});});
 app.on('window-all-closed',()=>{if(process.platform!=='darwin')app.quit();});

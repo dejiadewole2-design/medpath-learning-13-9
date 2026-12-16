@@ -1,0 +1,11 @@
+MEDPATH LEARNING 13.9.13
+
+Extract this ZIP to a NEW folder. Keep 13.9.12 and any older versions as backups.
+
+In PowerShell, change directory to the extracted project folder, then run:
+  npm install
+  npm start
+
+Open AI Tutor. Its left AI sidebar now scrolls independently. Under AI TOOLS & WORKSPACES, select Free Study, MCQ Generator, Theory Generator, Voice & Notes, or Study Coach.
+
+The existing backend is unchanged in this release. Keep your current API connection. Never share API keys, .env files, Supabase service-role keys or email app passwords.

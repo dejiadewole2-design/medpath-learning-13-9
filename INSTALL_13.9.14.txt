@@ -1,0 +1,13 @@
+MEDPATH LEARNING 13.9.14 — WINDOWS QUICK START
+
+Extract this ZIP into a NEW folder. Do not overwrite your existing project folder.
+
+In PowerShell, open the extracted folder and run:
+  npm install
+  npm start
+
+If Electron reports "failed to install correctly", the Electron executable may not have been extracted by npm. Use the previously supplied Electron cache extraction repair for electron-v35.7.5-win32-x64.zip, then run npm start again.
+
+After launch: sign in, enter the 100 Level workspace, and open CBT Simulator. The AI question-generation panel should be visible at the top of the CBT Examination view. New AI questions require internet access, a valid MedPath session and an available free-tier backend/AI quota. Saved question-bank practice remains available offline.
+
+See MEDPATH_13.9.14_CBT_AI_GENERATOR_WORKSPACE_FIX.txt for details and validation.
