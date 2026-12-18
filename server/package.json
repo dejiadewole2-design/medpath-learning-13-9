@@ -1,6 +1,6 @@
 {
   "name": "medpath-learning-api",
-  "version": "14.3.4",
+  "version": "14.3.11",
   "private": true,
   "type": "module",
   "scripts": {

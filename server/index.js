@@ -1,4 +1,4 @@
-﻿import 'dotenv/config';
+import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -12,6 +12,9 @@ import { normalizeAuthPayload } from './auth-session.js';
 import curriculumRegistry from '../programme-curriculum.js';
 import professionalExamConfig from '../professional-exam-config.js';
 import diagramRenderer from '../diagram-renderer.js';
+import { generatePhotorealisticImage, getImageGenerationStatus } from './image-generation.js';
+import { validateImageAnnotations } from './image-annotations.js';
+import { getTavilyStatus, searchTavilyImages } from './tavily-search.js';
 
 const app = express();
 // Render terminates TLS and forwards requests through one trusted proxy hop.
@@ -31,7 +34,7 @@ const missing = required.filter(k => !process.env[k]);
 const supabase = process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY
   ? createClient(process.env.SUPABASE_URL, process.env.SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false } }) : null;
 
-app.get('/api/health', (_req, res) => { const ai=getAIConfiguration(); res.json({ service: 'MedPath Learning Network API', status: 'healthy', version: '14.3.4', authConfigured: Boolean(supabase), aiConfigured: ai.configured, aiProvider: ai.provider, aiModel: ai.primaryModel, aiFallbackEnabled: ai.fallbackEnabled, aiProviders: ai.providers, aiFeatureRoutes: ai.featureRoutes, aiFreeTierOnlyMode: ai.freeTierOnlyMode, cloudSyncConfigured: Boolean(supabase), gradebookCloudConfigured: Boolean(supabase), timestamp: new Date().toISOString() }); });
+app.get('/api/health', (_req, res) => { const ai=getAIConfiguration(); const tavily=getTavilyStatus(); res.json({ service: 'MedPath Learning Network API', status: 'healthy', version: '14.3.11', photorealisticImageGeneration: getImageGenerationStatus(), authConfigured: Boolean(supabase), aiConfigured: ai.configured, aiProvider: ai.provider, aiModel: ai.primaryModel, aiFallbackEnabled: ai.fallbackEnabled, aiProviders: ai.providers, aiFeatureRoutes: ai.featureRoutes, aiFreeTierOnlyMode: ai.freeTierOnlyMode, researchSearch: { ...tavily, apiKeyPresent: tavily.apiKeyPresent }, visualRoutes: { generateDiagram: true, generateImage: true, imageStatus: true, annotateImage: true, searchImages: true }, cloudSyncConfigured: Boolean(supabase), gradebookCloudConfigured: Boolean(supabase), timestamp: new Date().toISOString() }); });
 
 // Supabase Auth proxy: credentials travel only over HTTPS to this API and Supabase.
 // The desktop/web client receives short-lived access and refresh tokens, never provider secrets.
@@ -168,7 +171,8 @@ const localProviderUsage = new Map();
 const AI_PROVIDER_DAILY_LIMITS = {
   cloudflare: Math.max(1, Math.min(25, Number(process.env.AI_CLOUDFLARE_DAILY_LIMIT || 25) || 25)),
   groq: Math.max(1, Math.min(80, Number(process.env.AI_GROQ_DAILY_LIMIT || 80) || 80)),
-  gemini: Math.max(1, Math.min(20, Number(process.env.AI_GEMINI_DAILY_LIMIT || 20) || 20))
+  gemini: Math.max(1, Math.min(20, Number(process.env.AI_GEMINI_DAILY_LIMIT || 20) || 20)),
+  tavily: Math.max(1, Math.min(50, Number(process.env.AI_TAVILY_DAILY_LIMIT || 50) || 50)),
 };
 function localProviderQuota(provider) {
   const key = `${provider}:${utcDayKey()}`;
@@ -399,24 +403,83 @@ app.post('/api/diagrams/generate',requireUser,aiQuota('diagrams'),async(req,res)
  try{const text=await generateAIText([{role:'system',content:programmeContext+'\\n\\nYou create structured, programme-specific scientific concept diagrams. Do not fabricate facts, labels or relationships.'},{role:'user',content:prompt}],{temperature:0.15,maxTokens:5000,jsonMode:true,timeout:80000,feature:'diagrams',validateResponse:raw=>{const value=JSON.parse(raw||'{}');if(!['in_scope','out_of_scope'].includes(value.scopeStatus))throw new Error('Diagram provider omitted a valid scope decision.');if(value.scopeStatus==='in_scope')diagramRenderer.validateDiagramSpec(value.diagram);return value;}},req);const obj=text.validated||JSON.parse(text.text||'{}');if(obj.scopeStatus!=='in_scope')return res.status(422).json({error:String(obj.scopeReason||'The requested diagram topic could not be confirmed as appropriate for this programme.'),scopeStatus:obj.scopeStatus||'out_of_scope'});const diagram=obj.diagram;if(!diagram)throw new Error('The diagram provider returned no diagram specification.');diagramRenderer.validateDiagramSpec(diagram);const clean={title:String(diagram.title).slice(0,180),description:String(diagram.description||'').slice(0,1500),nodes:diagram.nodes.map(n=>({id:String(n.id).slice(0,30),label:String(n.label).slice(0,120),description:String(n.description||'').slice(0,300)})),edges:diagram.edges.map(e=>({from:String(e.from),to:String(e.to),label:String(e.label||'').slice(0,120)})),legend:Array.isArray(diagram.legend)?diagram.legend.slice(0,8).map(x=>String(x).slice(0,200)):[],limitations:String(diagram.limitations||'AI-generated schematic; verify against the approved course source.').slice(0,1000)};res.json({programme:profile.id,level:v.level,course:diagramCourse,semester:v.semester,topic:v.topic,diagramType:v.diagramType,diagram:clean,curriculumValidation:diagramCourseValidation?{status:diagramCourseValidation.curriculumStatus,sourceLabel:diagramCourseValidation.sourceLabel}:null,sourceStatus:'AI-generated teaching schematic; not independently verified',reviewRequired:true,generatedAt:new Date().toISOString()});}catch(error){return res.status(502).json({error:error?.message||'AI diagram generation failed. No paid provider was used.'});}
 });
 
+app.get('/api/diagrams/image-status',requireUser,(req,res)=>{const status=getImageGenerationStatus();res.set('Cache-Control','no-store').json({configured:status.configured,enabled:status.enabled,model:status.model,reason:status.reason||'',freeTierOnly:true});});
+
+const diagramImageSchema=z.object({programme:z.string().trim().min(2).max(100),level:z.string().trim().min(3).max(30),topic:z.string().trim().min(2).max(500)}).strict();
+app.post('/api/diagrams/generate-image',requireUser,aiQuota('diagrams'),async(req,res)=>{
+ const parsed=diagramImageSchema.safeParse(req.body);if(!parsed.success)return res.status(400).json({error:'Enter a valid scientific image request.'});
+ const profile=resolveProgrammeProfile(parsed.data.programme);if(!profile)return res.status(400).json({error:'Select one of the four supported MedPath programmes.'});
+ const imageStatus=getImageGenerationStatus();if(!imageStatus.configured)return res.status(503).json({error:imageStatus.reason||'Photorealistic image generation is not configured.',code:'image_generation_not_configured'});
+ const providerQuota=await consumeProviderQuota(req,'cloudflare');if(!providerQuota.allowed)return res.status(429).json({error:'The Cloudflare free-tier daily allowance for image generation has been reached. No paid provider will be used.',quota:providerQuota});
+ try{const result=await generatePhotorealisticImage({...parsed.data,programme:profile.name});return res.set('Cache-Control','no-store').json({...result,programme:profile.id,level:parsed.data.level,topic:parsed.data.topic,visualStatus:'AI-generated photorealistic base illustration; MedPath can add spatial labels as an overlay after vision-based localization. Image geometry and anatomy are not independently verified.',baseImageUnlabelled:true,reviewRequired:true,generatedAt:new Date().toISOString()});}
+ catch(error){return res.status(Number(error.status)||502).json({error:error.message||'Photorealistic image generation is unavailable.',code:error.code||'image_generation_failed'});}
+});
+
 const diagramSearchSchema=z.object({programme:z.string().trim().min(2).max(100),query:z.string().trim().min(2).max(160),limit:z.number().int().min(1).max(10).default(8)}).strict();
 function plainMetadata(value){return String(value||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/\s+/g,' ').trim().slice(0,700);}
+const imageAnnotationSchema=z.object({
+ programme:z.string().trim().min(2).max(100),level:z.string().trim().min(3).max(30),topic:z.string().trim().min(2).max(500),
+ mimeType:z.enum(['image/png','image/jpeg','image/webp']),imageBase64:z.string().min(100).max(11_200_000).regex(/^[A-Za-z0-9+/]+={0,2}$/),
+ labels:z.array(z.string().trim().min(1).max(120)).min(1).max(20)
+}).strict();
+app.post('/api/diagrams/annotate-image',requireUser,aiQuota('diagrams'),async(req,res)=>{
+ const parsed=imageAnnotationSchema.safeParse(req.body);if(!parsed.success)return res.status(400).json({error:'The image or label list is invalid.'});
+ const v=parsed.data,profile=resolveProgrammeProfile(v.programme);if(!profile)return res.status(400).json({error:'Select one of the four supported MedPath programmes.'});
+ const bytes=Buffer.from(v.imageBase64,'base64');if(!bytes.length||bytes.length>8*1024*1024)return res.status(413).json({error:'The image exceeds MedPath’s 8 MB annotation limit.'});
+ const labels=[...new Set(v.labels.map(x=>x.trim()).filter(Boolean))];
+ const prompt=`Inspect the supplied scientific image for this subject: ${v.topic}. Programme: ${profile.name}; level: ${v.level}. The exact permitted label text is: ${JSON.stringify(labels)}. Place labels ONLY on structures or relationships that are clearly visible and identifiable in this exact image. Do not guess, infer hidden structures, or force a label onto a nearby but different structure. Omit anything uncertain. For every annotation return the exact label, anchor coordinates at the precise visible target, labelPosition coordinates for a readable label box, and confidence. Coordinates must be normalized integers from 0 to 1000 on the square image, origin at top-left. Keep label boxes separated and place leader lines so they do not cross unnecessarily. Return ONLY JSON: {"annotations":[{"label":"exact permitted label","anchor":{"x":0,"y":0},"labelPosition":{"x":0,"y":0},"confidence":0.95}]}. Do not add any label not in the permitted list.`;
+ try{
+  const result=await generateAIText([
+   {role:'system',content:'You are a cautious scientific-image annotation assistant. Exact spatial correspondence is more important than completeness. Never guess a structure location. Omit uncertain labels.'},
+   {role:'user',content:[{type:'text',text:prompt},{type:'image_url',image_url:{url:`data:${v.mimeType};base64,${v.imageBase64}`}}]}
+  ],{feature:'vision',temperature:0.1,maxTokens:2200,timeout:45000,jsonMode:true,validateResponse:raw=>{const value=JSON.parse(raw||'{}');return validateImageAnnotations(value,labels);}},req);
+  const validated=result.validated||validateImageAnnotations(JSON.parse(result.text||'{}'),labels);
+  if(!validated.annotations.length)return res.status(422).json({error:'The vision service could not place any labels with sufficient confidence. No arrows or labels have been guessed.',unplacedLabels:validated.unplacedLabels});
+  return res.json({programme:profile.id,level:v.level,topic:v.topic,annotations:validated.annotations,unplacedLabels:validated.unplacedLabels,annotationStatus:'AI-positioned labels; verify each leader line against an approved atlas or course reference.',reviewRequired:true,generatedAt:new Date().toISOString()});
+ }catch(error){return res.status(Number(error.status)||502).json({error:error.message||'Image annotation is temporarily unavailable. No labels were fabricated.'});}
+});
+
 app.post('/api/diagrams/search',requireUser,aiQuota('diagrams'),async(req,res)=>{
  const parsed=diagramSearchSchema.safeParse(req.body);if(!parsed.success)return res.status(400).json({error:'Enter a diagram search term.'});
  const v=parsed.data,profile=resolveProgrammeProfile(v.programme);if(!profile)return res.status(400).json({error:'Select one of the four supported MedPath programmes.'});
- const query=v.query,limit=v.limit,images=[],warnings=[];
- try{
-  const params=new URLSearchParams({action:'query',generator:'search',gsrsearch:query,gsrnamespace:'6',gsrlimit:String(limit),prop:'imageinfo',iiprop:'url|extmetadata',iiurlwidth:'640',format:'json',origin:'*'});
-  const commons=await fetch(`https://commons.wikimedia.org/w/api.php?${params}`,{headers:{'User-Agent':'MedPathLearning/14.3.3 (educational diagram search)'}});
-  if(commons.ok){const data=await commons.json(),pages=Object.values(data.query?.pages||{});for(const page of pages){const info=page.imageinfo?.[0];if(!info)continue;const meta=info.extmetadata||{},license=plainMetadata(meta.LicenseShortName?.value);if(!/(CC BY|CC-BY|CC0|Public domain)/i.test(license))continue;images.push({repository:'Wikimedia Commons',title:String(page.title||'').replace(/^File:/,''),description:plainMetadata(meta.ImageDescription?.value),thumbnailUrl:info.thumburl||info.url,sourceUrl:`https://commons.wikimedia.org/wiki/${encodeURIComponent(String(page.title||''))}`,license,licenseUrl:plainMetadata(meta.LicenseUrl?.value),attribution:plainMetadata(meta.Artist?.value)||'Wikimedia Commons contributor'});}}
-  else warnings.push('Wikimedia Commons search is temporarily unavailable.');
- }catch(error){warnings.push('Wikimedia Commons search is temporarily unavailable.');}
+ const query=v.query,limit=v.limit,images=[],warnings=[],sources=[];
+ // Expand a student's wording into common scientific aliases and learning intents.
+ // Independent provider requests run concurrently to reduce latency and improve recall.
+ const queryVariants=[...new Set([
+  query,
+  `${query} anatomy labelled diagram`,
+  `${query} physiology mechanism pathway`,
+  `${query} histology medical illustration`,
+  `${query} educational scientific diagram`
+ ])].slice(0,5);
+ const tavilyQuota=await consumeProviderQuota(req,'tavily');
+ const tavilyResults=tavilyQuota.allowed?await Promise.allSettled(queryVariants.slice(0,1).map(q=>searchTavilyImages({
+  query:`${q} medical anatomy physiology histology pathology clinical educational image`,
+  limit:Math.min(6,limit),timeoutMs:20000
+ }))) : [];
+ if(!tavilyQuota.allowed) warnings.push('Tavily daily provider quota reached; Wikimedia search may still return results.');
+ for(const result of tavilyResults){
+  if(result.status==='fulfilled'){images.push(...result.value.images);sources.push(...result.value.sources);}
+  else {const error=result.reason;warnings.push(error?.code==='TAVILY_NOT_CONFIGURED'?'Tavily live image search is not configured on the backend.':error?.status===401?'Tavily rejected its API key. Check TAVILY_API_KEY in Render.':error?.status===429?'Tavily usage limit reached. Check the Tavily dashboard and free-tier allowance.':error?.status===504?'Tavily image search timed out.':'One Tavily image-search variation failed; other sources were still checked.');}
+ }
+ const commonsResults=await Promise.allSettled(queryVariants.slice(0,3).map(async q=>{
+  const params=new URLSearchParams({action:'query',generator:'search',gsrsearch:q,gsrnamespace:'6',gsrlimit:String(limit),prop:'imageinfo',iiprop:'url|extmetadata',iiurlwidth:'640',format:'json',origin:'*'});
+  const commons=await fetch(`https://commons.wikimedia.org/w/api.php?${params}`,{headers:{'User-Agent':'MedPathLearning/14.3.11 (educational diagram search)'},signal:AbortSignal.timeout(15000)});
+  if(!commons.ok)throw new Error('Wikimedia request failed');
+  const data=await commons.json(),pages=Object.values(data.query?.pages||[]);
+  return pages.map(page=>{const info=page.imageinfo?.[0];if(!info)return null;const meta=info.extmetadata||{},license=plainMetadata(meta.LicenseShortName?.value);if(!/(CC BY|CC-BY|CC0|Public domain)/i.test(license))return null;return {repository:'Wikimedia Commons',title:String(page.title||'').replace(/^File:/,''),description:plainMetadata(meta.ImageDescription?.value),thumbnailUrl:info.thumburl||info.url,sourceUrl:`https://commons.wikimedia.org/wiki/${encodeURIComponent(String(page.title||''))}`,license,licenseUrl:plainMetadata(meta.LicenseUrl?.value),attribution:plainMetadata(meta.Artist?.value)||'Wikimedia Commons contributor'};}).filter(Boolean);
+ }));
+ for(const result of commonsResults){if(result.status==='fulfilled')images.push(...result.value);else warnings.push('A Wikimedia Commons query variation failed; other sources were still checked.');}
  if(profile.id==='pharmacy'){
-  try{const response=await fetch(`https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/${encodeURIComponent(query)}/cids/JSON`,{signal:AbortSignal.timeout(12000)});if(response.ok){const data=await response.json(),cid=data.IdentifierList?.CID?.[0];if(cid)images.unshift({repository:'PubChem',title:`${query} Â· 2D chemical structure`,description:'Compound record and 2D structure from PubChem. Verify the compound identity, salt form and stereochemistry before use.',thumbnailUrl:`https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/${cid}/PNG?image_size=large`,sourceUrl:`https://pubchem.ncbi.nlm.nih.gov/compound/${cid}`,license:'PubChem public data',licenseUrl:'https://pubchem.ncbi.nlm.nih.gov/docs/about',attribution:'PubChem'});}}
+  try{const response=await fetch(`https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/${encodeURIComponent(query)}/cids/JSON`,{signal:AbortSignal.timeout(12000)});if(response.ok){const data=await response.json(),cid=data.IdentifierList?.CID?.[0];if(cid)images.unshift({repository:'PubChem',title:`${query} · 2D chemical structure`,description:'Compound record and 2D structure from PubChem. Verify the compound identity, salt form and stereochemistry before use.',thumbnailUrl:`https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/${cid}/PNG?image_size=large`,sourceUrl:`https://pubchem.ncbi.nlm.nih.gov/compound/${cid}`,license:'PubChem public data',licenseUrl:'https://pubchem.ncbi.nlm.nih.gov/docs/about',attribution:'PubChem'});}}
   catch{warnings.push('PubChem compound lookup is temporarily unavailable.');}
  }
+ // Deduplicate all provider results after programme-specific sources have been added.
+ const seenImages=new Set();
+ const uniqueImages=images.filter(item=>{const key=String(item.sourceUrl||item.thumbnailUrl||'').split('?')[0].toLowerCase();if(!key||seenImages.has(key))return false;seenImages.add(key);return true;});
+ const uniqueSources=[...new Map(sources.filter(x=>x.url).map(x=>[x.url,x])).values()];
  const encoded=encodeURIComponent(query),repositoryLinks=[{name:'OpenStax',url:`https://openstax.org/search?query=${encoded}`,purpose:'Open educational textbooks and figures'},{name:'Servier Medical Art',url:`https://smart.servier.com/?s=${encoded}`,purpose:'Medical illustrations; follow the current CC BY licence and attribution terms'},{name:'Wikimedia Commons',url:`https://commons.wikimedia.org/w/index.php?search=${encoded}&title=Special:MediaSearch&type=image`,purpose:'Illustrations with per-file licence and attribution'}];
- res.json({programme:profile.id,query,images:images.slice(0,limit),repositoryLinks,warnings,reviewRequired:true,generatedAt:new Date().toISOString()});
+ res.json({programme:profile.id,query,expandedQueries:queryVariants,images:uniqueImages.slice(0,limit),sources:uniqueSources.slice(0,10),repositoryLinks,warnings,searchProviders:{tavily:getTavilyStatus().configured?'configured':'not-configured',wikimedia:'attempted'},reviewRequired:true,generatedAt:new Date().toISOString()});
 });
 
 const professionalExamGenerateSchema = z.object({
@@ -669,5 +732,5 @@ app.put('/api/gradebook', requireUser, async (req,res) => {
   }
 });
 
-app.listen(port, '0.0.0.0', () => { const ai=getAIConfiguration(); console.log(`MedPath Learning 14.3.3 API listening on ${port}; ${missing.length ? 'Missing configuration: '+missing.join(', ') : 'Supabase configuration present'}; approved AI providers: ${ai.providers.filter(p=>p.configured).map(p=>p.provider).join(', ')||'none configured'}; free daily limit: ${AI_DAILY_LIMIT}`); });
+app.listen(port, '0.0.0.0', () => { const ai=getAIConfiguration(); console.log(`MedPath Learning 14.3.11 API listening on ${port}; ${missing.length ? 'Missing configuration: '+missing.join(', ') : 'Supabase configuration present'}; approved AI providers: ${ai.providers.filter(p=>p.configured).map(p=>p.provider).join(', ')||'none configured'}; free daily limit: ${AI_DAILY_LIMIT}`); });
 
