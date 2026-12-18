@@ -39,7 +39,35 @@ test('Tutor sends to the authenticated chat endpoint with academic and continuit
 });
 
 test('Tutor retains the full teaching-mode set', () => {
-  for (const mode of ['explain', 'socratic', 'quiz', 'clinical', 'summarise', 'plan', 'diagnose']) {
-    assert.match(rootHtml, new RegExp(`\\b${mode}:`));
+  for (const mode of ['explain', 'socratic', 'quiz', 'clinical', 'summarise', 'plan', 'diagnose', 'teach-beginning', 'detailed', 'quick-revision', 'exam-prep', 'visual', 'compare']) {
+    assert.match(rootHtml, new RegExp(`[\\'\\\"]?${mode}[\\'\\\"]?:`));
   }
+});
+
+test('Tutor Enter finalises an active voice capture and sends after transcription', () => {
+  assert.match(rootHtml, /tutorAutoSendAfterVoice=true;stopDictation\('tutor'\)/);
+  assert.match(rootHtml, /tutorAutoSendAfterVoice\)\{tutorAutoSendAfterVoice=false;setTimeout\(\(\)=>\$\('tutorSend'\)\.click\(\),0\)/);
+  assert.match(rootHtml, /tutorRecognitionActive=true/);
+  assert.match(rootHtml, /Shift\+Enter|!e\.shiftKey/);
+});
+
+test('Tutor message actions are contextual and accessible on touch devices', () => {
+  assert.match(rootHtml, /className='ai-message-actions'/);
+  assert.match(rootHtml, /Edit & resend/);
+  assert.match(rootHtml, /Copy response/);
+  assert.match(rootHtml, /Delete message/);
+  assert.match(rootHtml, /@media\(hover:none\)\{\.ai-message-actions\{opacity:1\}\}/);
+});
+
+test('Tutor history supports rename, open and delete of archived conversations', () => {
+  assert.match(rootHtml, /function renderAiArchive\(\)/);
+  assert.match(rootHtml, /rename\.textContent='Rename'/);
+  assert.match(rootHtml, /del\.textContent='Delete'/);
+  assert.match(rootHtml, /open\.onclick=/);
+});
+
+test('Tutor long answers use progressive presentation without claiming provider streaming', () => {
+  assert.match(rootHtml, /function revealLatestTutorReply\(\)/);
+  assert.match(rootHtml, /requestAnimationFrame\(tick\)/);
+  assert.match(rootHtml, /ai-progress-cursor/);
 });

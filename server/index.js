@@ -34,7 +34,7 @@ const missing = required.filter(k => !process.env[k]);
 const supabase = process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY
   ? createClient(process.env.SUPABASE_URL, process.env.SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false } }) : null;
 
-app.get('/api/health', (_req, res) => { const ai=getAIConfiguration(); const tavily=getTavilyStatus(); res.json({ service: 'MedPath Learning Network API', status: 'healthy', version: '14.3.11', photorealisticImageGeneration: getImageGenerationStatus(), authConfigured: Boolean(supabase), aiConfigured: ai.configured, aiProvider: ai.provider, aiModel: ai.primaryModel, aiFallbackEnabled: ai.fallbackEnabled, aiProviders: ai.providers, aiFeatureRoutes: ai.featureRoutes, aiFreeTierOnlyMode: ai.freeTierOnlyMode, researchSearch: { ...tavily, apiKeyPresent: tavily.apiKeyPresent }, visualRoutes: { generateDiagram: true, generateImage: true, imageStatus: true, annotateImage: true, searchImages: true }, cloudSyncConfigured: Boolean(supabase), gradebookCloudConfigured: Boolean(supabase), timestamp: new Date().toISOString() }); });
+app.get('/api/health', (_req, res) => { const ai=getAIConfiguration(); const tavily=getTavilyStatus(); res.json({ service: 'MedPath Learning Network API', status: 'healthy', version: '14.3.13', photorealisticImageGeneration: getImageGenerationStatus(), authConfigured: Boolean(supabase), aiConfigured: ai.configured, aiProvider: ai.provider, aiModel: ai.primaryModel, aiFallbackEnabled: ai.fallbackEnabled, aiProviders: ai.providers, aiFeatureRoutes: ai.featureRoutes, aiFreeTierOnlyMode: ai.freeTierOnlyMode, researchSearch: { ...tavily, apiKeyPresent: tavily.apiKeyPresent }, visualRoutes: { generateDiagram: true, generateImage: true, imageStatus: true, annotateImage: true, searchImages: true }, cloudSyncConfigured: Boolean(supabase), gradebookCloudConfigured: Boolean(supabase), timestamp: new Date().toISOString() }); });
 
 // Supabase Auth proxy: credentials travel only over HTTPS to this API and Supabase.
 // The desktop/web client receives short-lived access and refresh tokens, never provider secrets.
@@ -150,82 +150,34 @@ async function generateAIText(messages, options = {}, req = null) {
 }
 
 
-// Per-account daily usage protection. Supabase persists quotas across Render restarts;
-// an in-memory fallback keeps the API usable before the optional 13.9.15 SQL migration.
-const localAiUsage = new Map();
-const AI_DAILY_LIMIT = Math.max(1, Math.min(80, Number(process.env.AI_DAILY_LIMIT || 80) || 80));
-const AI_FEATURE_LIMITS = { tutor: 40, mcq: 20, theory: 20, voice: 20, audio: 10, web: 10, 'professional-exams': 10, diagrams: 10 };
-function utcDayKey() { return new Date().toISOString().slice(0,10); }
-function localQuota(userId, feature) {
-  const key = `${userId}:${utcDayKey()}`;
-  let row = localAiUsage.get(key);
-  if (!row) { row = { used: 0, features: {} }; localAiUsage.set(key, row); }
-  const featureUsed = Number(row.features[feature] || 0);
-  const featureLimit = AI_FEATURE_LIMITS[feature] || 20;
-  if (row.used >= AI_DAILY_LIMIT || featureUsed >= featureLimit) return { allowed:false, used:row.used, dailyLimit:AI_DAILY_LIMIT, featureUsed, featureLimit, resetAt:new Date(Date.UTC(new Date().getUTCFullYear(),new Date().getUTCMonth(),new Date().getUTCDate()+1)).toISOString(), source:'memory' };
-  row.used += 1; row.features[feature] = featureUsed + 1;
-  if (localAiUsage.size > 10000) for (const k of localAiUsage.keys()) if (!k.endsWith(`:${utcDayKey()}`)) localAiUsage.delete(k);
-  return { allowed:true, used:row.used, dailyLimit:AI_DAILY_LIMIT, remaining:Math.max(0,AI_DAILY_LIMIT-row.used), featureUsed:featureUsed+1, featureLimit, featureRemaining:Math.max(0,featureLimit-featureUsed-1), resetAt:new Date(Date.UTC(new Date().getUTCFullYear(),new Date().getUTCMonth(),new Date().getUTCDate()+1)).toISOString(), source:'memory' };
-}
-const localProviderUsage = new Map();
-const AI_PROVIDER_DAILY_LIMITS = {
-  cloudflare: Math.max(1, Math.min(25, Number(process.env.AI_CLOUDFLARE_DAILY_LIMIT || 25) || 25)),
-  groq: Math.max(1, Math.min(80, Number(process.env.AI_GROQ_DAILY_LIMIT || 80) || 80)),
-  gemini: Math.max(1, Math.min(20, Number(process.env.AI_GEMINI_DAILY_LIMIT || 20) || 20)),
-  tavily: Math.max(1, Math.min(50, Number(process.env.AI_TAVILY_DAILY_LIMIT || 50) || 50)),
-};
-function localProviderQuota(provider) {
-  const key = `${provider}:${utcDayKey()}`;
-  const used = Number(localProviderUsage.get(key) || 0);
-  const limit = AI_PROVIDER_DAILY_LIMITS[provider] || 1;
-  if (used >= limit) return { allowed:false, provider, used, dailyLimit:limit, source:'memory' };
-  localProviderUsage.set(key, used + 1);
-  if (localProviderUsage.size > 1000) for (const oldKey of localProviderUsage.keys()) if (!oldKey.endsWith(`:${utcDayKey()}`)) localProviderUsage.delete(oldKey);
-  return { allowed:true, provider, used:used + 1, dailyLimit:limit, remaining:Math.max(0,limit-used-1), source:'memory' };
-}
-async function consumeProviderQuota(req, provider) {
-  if (!Object.hasOwn(AI_PROVIDER_DAILY_LIMITS, provider)) return { allowed:false, provider, reason:'Provider is not approved.' };
-  const limit = AI_PROVIDER_DAILY_LIMITS[provider];
-  if (supabase) {
-    try {
-      const db = userDb(req);
-      const { data, error } = await db.rpc('consume_medpath_ai_provider_quota', { p_provider:provider, p_daily_limit:limit });
-      if (!error && data && typeof data === 'object') return { ...data, provider, source:'supabase' };
-    } catch {}
+// MedPath does not impose daily or per-feature AI request caps.
+// Providers enforce their own account-plan quotas and transient rate limits;
+// the app may fail over only to other administrator-approved free providers.
+async function consumeProviderQuota(_req, provider) {
+  if (!['cloudflare', 'groq', 'gemini', 'tavily'].includes(provider)) {
+    return { allowed:false, provider, reason:'Provider is not approved.' };
   }
-  return localProviderQuota(provider);
+  return { allowed:true, provider, source:'provider-enforced-no-app-daily-cap' };
 }
 
-function aiQuota(feature) {
-  return async (req,res,next) => {
-    try {
-      let quota = null;
-      try {
-        const db = userDb(req);
-        const { data, error } = await db.rpc('consume_medpath_ai_quota', { p_feature:feature, p_daily_limit:AI_DAILY_LIMIT, p_feature_limit:AI_FEATURE_LIMITS[feature] || 20 });
-        if (!error && data && typeof data === 'object') quota = { ...data, source:'supabase' };
-      } catch {}
-      if (!quota) quota = localQuota(req.user.id, feature);
-      res.setHeader('X-MedPath-AI-Quota-Source', quota.source || 'unknown');
-      if (Number.isFinite(Number(quota.remaining))) res.setHeader('X-MedPath-AI-Quota-Remaining', String(quota.remaining));
-      if (!quota.allowed) return res.status(429).json({ error:'Your free AI request allowance for today has been reached. Your local notes and saved question banks remain available. Try again after the daily reset.', quota });
-      req.aiQuota = quota;
-      return next();
-    } catch { return res.status(503).json({ error:'AI usage protection is temporarily unavailable. Please retry shortly.' }); }
+function aiQuota(_feature) {
+  return async (req, _res, next) => {
+    req.aiQuota = { allowed:true, unlimitedByMedPath:true, source:'no-app-daily-cap' };
+    return next();
   };
 }
 
 app.get('/api/ai/status', requireUser, (_req,res) => {
   const ai=getAIConfiguration();
-  return res.json({ ...ai, dailyLimit:AI_DAILY_LIMIT, featureLimits:AI_FEATURE_LIMITS, features:{ ...ai.features, professionalExams:ai.featureRoutes['professional-exams']?.length>0, diagrams:ai.featureRoutes.diagrams?.length>0, cloudUsageTracking:Boolean(supabase) }, providerDailyLimits:AI_PROVIDER_DAILY_LIMITS, note:'AI requests use only administrator-confirmed free-tier direct providers. MedPath does not automatically route to paid providers. Provider quotas and account terms still apply. Apply supabase/medpath_14_3_2_provider_quota.sql to persist shared provider caps across server restarts.' });
+  return res.json({ ...ai, dailyLimit:null, featureLimits:null, providerDailyLimits:null, quotaPolicy:'No MedPath-imposed daily or per-feature AI caps; external provider account limits and temporary rate limits still apply.', features:{ ...ai.features, professionalExams:ai.featureRoutes['professional-exams']?.length>0, diagrams:ai.featureRoutes.diagrams?.length>0, cloudUsageTracking:Boolean(supabase) }, note:'MedPath does not impose daily or per-feature AI request caps and does not automatically route to paid providers.' });
 });
 app.get('/api/ai/usage', requireUser, async (req,res) => {
   try {
     const db=userDb(req); const {data,error}=await db.rpc('get_medpath_ai_usage');
-    if (!error && data) return res.json({ ...data, dailyLimit:AI_DAILY_LIMIT, featureLimits:AI_FEATURE_LIMITS, source:'supabase' });
+    if (!error && data) return res.json({ ...data, dailyLimit:null, featureLimits:null, quotaPolicy:'No MedPath-imposed daily or per-feature AI caps; external provider limits still apply.', source:'supabase-usage-only' });
   } catch {}
   const row=localAiUsage.get(`${req.user.id}:${utcDayKey()}`) || {used:0,features:{}};
-  return res.json({ used:row.used, features:row.features, date:utcDayKey(), dailyLimit:AI_DAILY_LIMIT, featureLimits:AI_FEATURE_LIMITS, source:'memory', note:'Apply the 13.9.15 SQL migration to keep daily usage counts across API restarts.' });
+  return res.json({ used:0, features:{}, dailyLimit:null, featureLimits:null, quotaPolicy:'No MedPath-imposed daily or per-feature AI caps; external provider limits still apply.', source:'unlimited-app-policy' });
 });
 
 const schema = z.object({
@@ -399,8 +351,8 @@ app.post('/api/diagrams/generate',requireUser,aiQuota('diagrams'),async(req,res)
  if(v.course&&v.course.includes(' â€” ')){const parts=v.course.split(' â€” '),courseCode=parts.shift().trim(),courseName=parts.join(' â€” ').trim();diagramCourseValidation=curriculumRegistry.validateProgrammeCourse({programme:profile.id,level:v.level,courseCode,courseName,semester:v.semester,courseOutline:v.courseOutline});if(!diagramCourseValidation.valid)return res.status(400).json({error:diagramCourseValidation.reason,curriculumStatus:diagramCourseValidation.curriculum?.curriculumStatus||'unavailable'});diagramCourse=`${diagramCourseValidation.course.code} â€” ${diagramCourseValidation.course.name}`;}
  const programmeContext=buildProgrammeSystemContext({programme:profile.id,level:v.level,semester:v.semester,course:diagramCourse,topic:v.topic,objectives:v.courseOutline});
  const diagramGuidance=profile.id==='pharmacy'?'Create a mechanism, formulation, pharmacokinetic or pharmacy-practice concept map. Do not invent exact chemical structures, stereochemistry, molecular formulae or bonds; direct students to PubChem for verified compound structures.':profile.id==='nursing'?'Create a nursing process, patient-care pathway, procedure sequence or safety workflow. Use safe, supervised educational language and never instruct unsupervised invasive procedures.':profile.id==='medical-laboratory-science'?'Create a specimen-to-result, laboratory workflow, analytical method, quality-control or diagnostic reasoning diagram. Distinguish pre-analytical, analytical and post-analytical stages where relevant.':'Create an anatomy/physiology/pathology/biochemistry concept map or process pathway. Do not claim spatial anatomical accuracy from a conceptual flowchart; use verified atlases for precise anatomy.';
- const prompt=`Create one structured educational diagram for ${profile.name}, ${v.level}, semester ${v.semester||'not supplied'}, course ${diagramCourse||'not supplied'}, topic ${v.topic}. CURRICULUM STATUS: ${diagramCourseValidation?.curriculumStatus||'programme-level topic; no course selected'}. Diagram type: ${v.diagramType}. ${diagramGuidance} ${v.courseOutline?`Use this approved course outline as the controlling context: ${v.courseOutline}`:'No approved course outline was supplied; stay within established foundational knowledge and state uncertainty.'} Use 3â€“10 concise labelled nodes and 2â€“16 directed connections. Every connection must link two existing node IDs. Labels must be scientifically precise, descriptions short, and arrow labels explain the relationship or sequence. If the topic is clearly outside this programme/course or too ambiguous, return scopeStatus out_of_scope and diagram null. Return ONLY JSON: {"scopeStatus":"in_scope|out_of_scope","scopeReason":"...","diagram":{"title":"...","description":"...","nodes":[{"id":"n1","label":"...","description":"..."}],"edges":[{"from":"n1","to":"n2","label":"..."}],"legend":["..."],"limitations":"..."}}. Do not include raw SVG, HTML, scripts, URLs or external image markup.`;
- try{const text=await generateAIText([{role:'system',content:programmeContext+'\\n\\nYou create structured, programme-specific scientific concept diagrams. Do not fabricate facts, labels or relationships.'},{role:'user',content:prompt}],{temperature:0.15,maxTokens:5000,jsonMode:true,timeout:80000,feature:'diagrams',validateResponse:raw=>{const value=JSON.parse(raw||'{}');if(!['in_scope','out_of_scope'].includes(value.scopeStatus))throw new Error('Diagram provider omitted a valid scope decision.');if(value.scopeStatus==='in_scope')diagramRenderer.validateDiagramSpec(value.diagram);return value;}},req);const obj=text.validated||JSON.parse(text.text||'{}');if(obj.scopeStatus!=='in_scope')return res.status(422).json({error:String(obj.scopeReason||'The requested diagram topic could not be confirmed as appropriate for this programme.'),scopeStatus:obj.scopeStatus||'out_of_scope'});const diagram=obj.diagram;if(!diagram)throw new Error('The diagram provider returned no diagram specification.');diagramRenderer.validateDiagramSpec(diagram);const clean={title:String(diagram.title).slice(0,180),description:String(diagram.description||'').slice(0,1500),nodes:diagram.nodes.map(n=>({id:String(n.id).slice(0,30),label:String(n.label).slice(0,120),description:String(n.description||'').slice(0,300)})),edges:diagram.edges.map(e=>({from:String(e.from),to:String(e.to),label:String(e.label||'').slice(0,120)})),legend:Array.isArray(diagram.legend)?diagram.legend.slice(0,8).map(x=>String(x).slice(0,200)):[],limitations:String(diagram.limitations||'AI-generated schematic; verify against the approved course source.').slice(0,1000)};res.json({programme:profile.id,level:v.level,course:diagramCourse,semester:v.semester,topic:v.topic,diagramType:v.diagramType,diagram:clean,curriculumValidation:diagramCourseValidation?{status:diagramCourseValidation.curriculumStatus,sourceLabel:diagramCourseValidation.sourceLabel}:null,sourceStatus:'AI-generated teaching schematic; not independently verified',reviewRequired:true,generatedAt:new Date().toISOString()});}catch(error){return res.status(502).json({error:error?.message||'AI diagram generation failed. No paid provider was used.'});}
+ const prompt=`Create one structured educational diagram for ${profile.name}, ${v.level}, semester ${v.semester||'not supplied'}, course ${diagramCourse||'not supplied'}, topic ${v.topic}. CURRICULUM STATUS: ${diagramCourseValidation?.curriculumStatus||'programme-level topic; no course selected'}. Diagram type: ${v.diagramType}. ${diagramGuidance} ${v.courseOutline?`Use this approved course outline as the controlling context: ${v.courseOutline}`:'No approved course outline was supplied; stay within established foundational knowledge and state uncertainty.'} Use 3–10 concise labelled nodes and 2–16 directed connections. All labels must be plain, correctly spelt standard English (UK) and recognised scientific terminology; if an exact term is uncertain, omit it and state the uncertainty rather than inventing a label. Every connection must link two existing node IDs. Labels must be scientifically precise, descriptions short, and arrow labels explain the relationship or sequence. If the topic is clearly outside this programme/course or too ambiguous, return scopeStatus out_of_scope and diagram null. Return ONLY JSON: {"scopeStatus":"in_scope|out_of_scope","scopeReason":"...","diagram":{"title":"...","description":"...","nodes":[{"id":"n1","label":"...","description":"..."}],"edges":[{"from":"n1","to":"n2","label":"..."}],"legend":["..."],"limitations":"..."}}. Do not include raw SVG, HTML, scripts, URLs or external image markup.`;
+ try{const text=await generateAIText([{role:'system',content:programmeContext+'\\n\\nYou create structured, programme-specific scientific teaching diagrams. Write every label and description in clear standard English (UK), using internationally recognised medical and scientific terminology and British spelling where variants exist (for example, fibres). Never invent words, translate anatomical terms, use pseudo-text, or create decorative labels. Do not fabricate facts, labels or relationships.'},{role:'user',content:prompt}],{temperature:0.15,maxTokens:5000,jsonMode:true,timeout:80000,feature:'diagrams',validateResponse:raw=>{const value=JSON.parse(raw||'{}');if(!['in_scope','out_of_scope'].includes(value.scopeStatus))throw new Error('Diagram provider omitted a valid scope decision.');if(value.scopeStatus==='in_scope')diagramRenderer.validateDiagramSpec(value.diagram);return value;}},req);const obj=text.validated||JSON.parse(text.text||'{}');if(obj.scopeStatus!=='in_scope')return res.status(422).json({error:String(obj.scopeReason||'The requested diagram topic could not be confirmed as appropriate for this programme.'),scopeStatus:obj.scopeStatus||'out_of_scope'});const diagram=obj.diagram;if(!diagram)throw new Error('The diagram provider returned no diagram specification.');diagramRenderer.validateDiagramSpec(diagram);const clean={title:String(diagram.title).slice(0,180),description:String(diagram.description||'').slice(0,1500),nodes:diagram.nodes.map(n=>({id:String(n.id).slice(0,30),label:String(n.label).slice(0,120),description:String(n.description||'').slice(0,300)})),edges:diagram.edges.map(e=>({from:String(e.from),to:String(e.to),label:String(e.label||'').slice(0,120)})),legend:Array.isArray(diagram.legend)?diagram.legend.slice(0,8).map(x=>String(x).slice(0,200)):[],limitations:String(diagram.limitations||'AI-generated schematic; verify against the approved course source.').slice(0,1000)};res.json({programme:profile.id,level:v.level,course:diagramCourse,semester:v.semester,topic:v.topic,diagramType:v.diagramType,diagram:clean,curriculumValidation:diagramCourseValidation?{status:diagramCourseValidation.curriculumStatus,sourceLabel:diagramCourseValidation.sourceLabel}:null,sourceStatus:'AI-generated teaching schematic; not independently verified',reviewRequired:true,generatedAt:new Date().toISOString()});}catch(error){return res.status(502).json({error:error?.message||'AI diagram generation failed. No paid provider was used.'});}
 });
 
 app.get('/api/diagrams/image-status',requireUser,(req,res)=>{const status=getImageGenerationStatus();res.set('Cache-Control','no-store').json({configured:status.configured,enabled:status.enabled,model:status.model,reason:status.reason||'',freeTierOnly:true});});
@@ -464,7 +416,7 @@ app.post('/api/diagrams/search',requireUser,aiQuota('diagrams'),async(req,res)=>
  }
  const commonsResults=await Promise.allSettled(queryVariants.slice(0,3).map(async q=>{
   const params=new URLSearchParams({action:'query',generator:'search',gsrsearch:q,gsrnamespace:'6',gsrlimit:String(limit),prop:'imageinfo',iiprop:'url|extmetadata',iiurlwidth:'640',format:'json',origin:'*'});
-  const commons=await fetch(`https://commons.wikimedia.org/w/api.php?${params}`,{headers:{'User-Agent':'MedPathLearning/14.3.11 (educational diagram search)'},signal:AbortSignal.timeout(15000)});
+  const commons=await fetch(`https://commons.wikimedia.org/w/api.php?${params}`,{headers:{'User-Agent':'MedPathLearning/14.3.13 (educational diagram search)'},signal:AbortSignal.timeout(15000)});
   if(!commons.ok)throw new Error('Wikimedia request failed');
   const data=await commons.json(),pages=Object.values(data.query?.pages||[]);
   return pages.map(page=>{const info=page.imageinfo?.[0];if(!info)return null;const meta=info.extmetadata||{},license=plainMetadata(meta.LicenseShortName?.value);if(!/(CC BY|CC-BY|CC0|Public domain)/i.test(license))return null;return {repository:'Wikimedia Commons',title:String(page.title||'').replace(/^File:/,''),description:plainMetadata(meta.ImageDescription?.value),thumbnailUrl:info.thumburl||info.url,sourceUrl:`https://commons.wikimedia.org/wiki/${encodeURIComponent(String(page.title||''))}`,license,licenseUrl:plainMetadata(meta.LicenseUrl?.value),attribution:plainMetadata(meta.Artist?.value)||'Wikimedia Commons contributor'};}).filter(Boolean);
@@ -552,7 +504,7 @@ const tutorSchema = z.object({
   history: z.array(z.object({ role: z.enum(['user','assistant']), content: z.string().max(12000) })).max(20).optional().default([]),
   course: z.string().max(120).optional().default(''), topic: z.string().max(240).optional().default(''), semester:z.string().max(80).optional().default(''), courseObjectives:z.string().max(6000).optional().default(''), learnerProgress:z.string().max(3000).optional().default(''),
   programme: z.string().max(120).optional().default(''), level: z.string().max(40).optional().default(''),
-  mode: z.enum(['explain','socratic','quiz','clinical','summarise','plan','diagnose']).optional().default('explain'), style:z.string().max(120).optional(),
+  mode: z.enum(['explain','socratic','quiz','clinical','summarise','plan','diagnose','teach-beginning','detailed','quick-revision','exam-prep','visual','compare']).optional().default('explain'), style:z.string().max(120).optional(),
   language: z.string().max(20).optional().default('en-NG'), originalTranscript: z.string().max(20000).optional(),
   detectMixedLanguages: z.boolean().optional().default(true), studyMode: z.boolean().optional().default(false),
   preserveAllDetails: z.boolean().optional().default(true), doNotTruncate: z.boolean().optional().default(true)
@@ -586,7 +538,13 @@ app.post('/api/tutor/chat', requireUser, tutorLimiter, aiQuota('tutor'), async (
     clinical: 'Use fictional educational cases and transparent reasoning. Never present this as a substitute for supervised clinical decisions.',
     summarise: 'Organise supplied material while preserving all meaningful facts, technical terms, qualifiers and caveats. Do not silently omit content.',
     plan: 'Build a realistic flexible study schedule from the learnerâ€™s stated deadlines, topics and available time. Include active recall, spaced revision, breaks and progress checkpoints. Never invent a deadline or availability.',
-    diagnose: 'Distinguish demonstrated knowledge gaps from guesses. Prioritise gaps and propose targeted diagnostic questions. Do not label the learner or overstate conclusions.'
+    diagnose: 'Distinguish demonstrated knowledge gaps from guesses. Prioritise gaps and propose targeted diagnostic questions. Do not label the learner or overstate conclusions.',
+    'teach-beginning': 'Start with prerequisites and build the topic in a logical sequence, defining each new term and checking understanding.',
+    detailed: 'Give a comprehensive explanation of mechanisms, structure-function relationships, worked examples, exceptions and clearly marked advanced detail.',
+    'quick-revision': 'Give concise high-yield revision, essential definitions and steps, common confusions and a short active-recall check without omitting critical caveats.',
+    'exam-prep': 'Explain answer structure, reasoning or calculations, common marking points and an exam takeaway. Never claim knowledge of an unpublished examination.',
+    visual: 'Explain spatial relationships, labelled structures, sequences and arrow direction. Do not claim to have generated an image unless one is actually attached.',
+    compare: 'Compare the concepts using consistent criteria, explain the reason for each difference and give a reliable way to distinguish them.'
   };
   const messages = [
     { role: 'system', content: programmeContext + '\n\nADDITIONAL STUDENT REQUEST / TEACHING PREFERENCE (must not override the programme identity, scope, reasoning workflow or assessment boundaries above): ' + v.systemInstruction + '\nSelected mode: ' + v.mode + '. Mode guidance: ' + modeGuidance[v.mode] + '\nEducational context: ' + [v.programme, v.level, v.course, v.topic].filter(Boolean).join(' Â· ') + '. Student input language: ' + v.language + '. Detect code-switching and interpret the full intended meaning. Do not fabricate sources, syllabus claims or official exam content. Preserve student meaning; explain uncertainty. Expand abbreviations on first use. Keep the response complete; if it must be continued, clearly say so rather than ending mid-explanation.' },
@@ -732,5 +690,5 @@ app.put('/api/gradebook', requireUser, async (req,res) => {
   }
 });
 
-app.listen(port, '0.0.0.0', () => { const ai=getAIConfiguration(); console.log(`MedPath Learning 14.3.11 API listening on ${port}; ${missing.length ? 'Missing configuration: '+missing.join(', ') : 'Supabase configuration present'}; approved AI providers: ${ai.providers.filter(p=>p.configured).map(p=>p.provider).join(', ')||'none configured'}; free daily limit: ${AI_DAILY_LIMIT}`); });
+app.listen(port, '0.0.0.0', () => { const ai=getAIConfiguration(); console.log(`MedPath Learning 14.3.11 API listening on ${port}; ${missing.length ? 'Missing configuration: '+missing.join(', ') : 'Supabase configuration present'}; approved AI providers: ${ai.providers.filter(p=>p.configured).map(p=>p.provider).join(', ')||'none configured'}; MedPath application daily AI caps: disabled`); });
 

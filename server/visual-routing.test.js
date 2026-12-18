@@ -41,7 +41,9 @@ test('students are not asked to run a separate Tavily diagnostic or quota-consum
 
 test('photorealistic image and teaching structure are prepared concurrently, then labels are overlaid on the same image', () => {
   assert.match(controller, /generate-image/);
-  assert.match(controller, /Promise\.allSettled\(\[/);
+  assert.match(controller, /Promise\.allSettled\(requests\)/);
+  assert.match(controller, /visualOutputMode/);
+  assert.match(desktop, /Accurate labelled teaching schematic \(recommended\)/);
   assert.match(controller, /annotate-image/);
   assert.match(controller, /ONE COMPOSITE IMAGE/);
   assert.match(controller, /position:absolute;inset:0/);

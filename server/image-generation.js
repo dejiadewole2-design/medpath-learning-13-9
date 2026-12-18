@@ -36,9 +36,11 @@ export async function generatePhotorealisticImage({ prompt, programme, level, to
   const modelPath = status.model.split('/').map(part => encodeURIComponent(part).replace(/%40/gi, '@')).join('/');
   const endpoint = `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${modelPath}`;
   const scientificPrompt = [
-    'Create a highly detailed, photorealistic scientific educational illustration.',
+    'Create an image whose primary subject is EXACTLY the requested scientific topic; do not substitute a generic related object or a broad anatomical overview.',
+    'Match the requested structure, process, viewpoint and level of detail. If the prompt asks for a pathway, mechanism or system, depict that pathway or mechanism as the central subject rather than an unrelated whole-organ portrait.',
+    'Photorealistic scientific textbook illustration with anatomically plausible proportions and a clear, uncluttered composition.',
     'NO text, NO labels, NO letters, NO numbers, NO arrows, NO watermark, NO captions.',
-    'Do not invent visible labels or annotations. Preserve plausible biological form.',
+    'Do not invent visible labels or annotations. Do not add unrelated structures merely to make the image look more impressive. Preserve plausible biological form.',
     `Programme: ${String(programme || 'general science').slice(0, 80)}.`,
     `Academic level: ${String(level || 'undergraduate').slice(0, 30)}.`,
     `Subject: ${cleanPrompt}.`,

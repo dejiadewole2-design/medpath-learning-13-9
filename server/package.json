@@ -1,6 +1,6 @@
 {
   "name": "medpath-learning-api",
-  "version": "14.3.11",
+  "version": "14.3.17",
   "private": true,
   "type": "module",
   "scripts": {
@@ -17,5 +17,5 @@
     "helmet": "^8.0.0",
     "zod": "4.6.7"
   },
-  "description": "MedPath Learning 14.3.4 — secure server-side direct multi-provider AI routing"
+  "description": "MedPath Learning 14.3.17 API \u2014 approved free-provider routing without app-imposed daily request caps"
 }
